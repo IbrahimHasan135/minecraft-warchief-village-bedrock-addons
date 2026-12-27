@@ -49,6 +49,11 @@ if (!rpDependency) {
   throw new Error("Behavior Pack must depend on the Resource Pack header UUID.");
 }
 
+const version = readJson("package.json").version;
+for (const entry of [bp.header, ...bp.modules, rp.header, ...rp.modules, rpDependency]) {
+  if (entry.version.join(".") !== version) throw new Error(`Pack version must match ${version} for ${entry.uuid}.`);
+}
+
 const serverDependency = bp.dependencies.find(
   (dependency) => dependency.module_name === "@minecraft/server"
 );
@@ -209,3 +214,20 @@ if (phase04ACatalogGroups.includes("warchief:mason_elite_catalog")) {
 }
 
 console.log("Phase 04 resource catalog simplification validation passed.");
+
+const { description, events } = villagerV2["minecraft:entity"];
+const controllerId = description.animations?.warchief_trade_tier;
+const tierStates = parsed["behavior_pack/animation_controllers/warchief_trade_tier.json"]
+  ?.animation_controllers?.[controllerId]?.states;
+if (!description.scripts?.animate?.includes("warchief_trade_tier") ||
+    description.properties?.["warchief:high_tier"]?.default !== false ||
+    !tierStates?.default || !tierStates.expert || !tierStates.lower) {
+  throw new Error("Phase 05 Villager trade tier controller is disconnected.");
+}
+for (const [state, value] of [["expert", true], ["lower", false]]) {
+  const event = tierStates[state].on_entry[0].replace(/^@s /, "");
+  if (events[event]?.set_property?.["warchief:high_tier"] !== value) {
+    throw new Error(`Phase 05 invalid tier update event: ${event}`);
+  }
+}
+console.log("Phase 05 Villager tier controller validation passed.");

@@ -10,7 +10,8 @@ from zipfile import ZIP_DEFLATED, ZipFile
 
 
 ROOT = Path(__file__).resolve().parents[1]
-DEFAULT_OUTPUT = ROOT / "dist" / "Warchief_Village_0-4-1.mcaddon"
+VERSION = json.loads((ROOT / "package.json").read_text(encoding="utf-8"))["version"]
+DEFAULT_OUTPUT = ROOT / "dist" / f"Warchief_Village_{VERSION.replace('.', '-')}.mcaddon"
 PACKS = (
     ("behavior_pack", "Warchief_Village_BP"),
     ("resource_pack", "Warchief_Village_RP"),

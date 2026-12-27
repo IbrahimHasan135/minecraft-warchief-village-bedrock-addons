@@ -1,0 +1,28 @@
+{
+  "format_version": "1.10.0",
+  "animation_controllers": {
+    "controller.animation.ih_warchief.trade_tier": {
+      "initial_state": "default",
+      "states": {
+        "default": {
+          "transitions": [
+            { "expert": "query.trade_tier >= 3" },
+            { "lower": "query.property('warchief:high_tier')" }
+          ]
+        },
+        "expert": {
+          "on_entry": [ "@s warchief:high_tier" ],
+          "transitions": [
+            { "lower": "query.trade_tier < 3" }
+          ]
+        },
+        "lower": {
+          "on_entry": [ "@s warchief:low_tier" ],
+          "transitions": [
+            { "expert": "query.trade_tier >= 3" }
+          ]
+        }
+      }
+    }
+  }
+}

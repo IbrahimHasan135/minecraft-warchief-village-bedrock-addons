@@ -3,6 +3,18 @@
   "minecraft:entity": {
     "description": {
       "identifier": "minecraft:villager_v2",
+      "properties": {
+        "warchief:high_tier": {
+          "type": "bool",
+          "default": false
+        }
+      },
+      "animations": {
+        "warchief_trade_tier": "controller.animation.ih_warchief.trade_tier"
+      },
+      "scripts": {
+        "animate": ["warchief_trade_tier"]
+      },
       "is_summonable": false,
       "is_spawnable": true
     },
@@ -2573,6 +2585,12 @@
       }
     },
     "events": {
+      "warchief:high_tier": {
+        "set_property": { "warchief:high_tier": true }
+      },
+      "warchief:low_tier": {
+        "set_property": { "warchief:high_tier": false }
+      },
       "become_witch": {
         "add": {
           "component_groups": [
@@ -4486,28 +4504,82 @@
           {
             "randomize": [
               {
-                "weight": 50,
+                "weight": 5,
                 "add": {
                   "component_groups": [
-                    "warchief:toolsmith_economy_catalog"
+                    "baby",
+                    "child_schedule"
                   ]
                 }
               },
               {
-                "weight": 30,
-                "add": {
-                  "component_groups": [
-                    "warchief:toolsmith_premium_catalog"
-                  ]
-                }
-              },
-              {
-                "weight": 20,
-                "add": {
-                  "component_groups": [
-                    "warchief:toolsmith_elite_catalog"
-                  ]
-                }
+                "weight": 95,
+                "randomize": [
+                  {
+                    "weight": 1,
+                    "trigger": "minecraft:become_farmer"
+                  },
+                  {
+                    "weight": 1,
+                    "trigger": "minecraft:become_fisherman"
+                  },
+                  {
+                    "weight": 1,
+                    "trigger": "minecraft:become_sheperd"
+                  },
+                  {
+                    "weight": 1,
+                    "trigger": "minecraft:become_fletcher"
+                  },
+                  {
+                    "weight": 1,
+                    "trigger": "minecraft:become_librarian"
+                  },
+                  {
+                    "weight": 1,
+                    "trigger": "minecraft:become_cartographer"
+                  },
+                  {
+                    "weight": 1,
+                    "trigger": "minecraft:become_cleric"
+                  },
+                  {
+                    "weight": 1,
+                    "trigger": "minecraft:become_armorer"
+                  },
+                  {
+                    "weight": 1,
+                    "trigger": "minecraft:become_weaponsmith"
+                  },
+                  {
+                    "weight": 1,
+                    "trigger": "minecraft:become_toolsmith"
+                  },
+                  {
+                    "weight": 1,
+                    "trigger": "minecraft:become_butcher"
+                  },
+                  {
+                    "weight": 1,
+                    "trigger": "minecraft:become_leatherworker"
+                  },
+                  {
+                    "weight": 1,
+                    "trigger": "minecraft:become_mason"
+                  },
+                  {
+                    "weight": 1,
+                    "add": {
+                      "component_groups": [
+                        "adult",
+                        "make_and_receive_love",
+                        "nitwit",
+                        "behavior_peasant",
+                        "jobless_schedule"
+                      ]
+                    }
+                  }
+                ]
               }
             ],
             "filters": {
@@ -4749,94 +4821,18 @@
         }
       },
       "minecraft:spawn_armorer": {
-        "sequence": [
+        "randomize": [
           {
-            "remove": {
-              "component_groups": [
-                "warchief:farmer_economy_catalog",
-                "warchief:farmer_standard_catalog",
-                "warchief:farmer_premium_catalog",
-                "warchief:farmer_elite_catalog",
-                "warchief:fletcher_economy_catalog",
-                "warchief:fletcher_standard_catalog",
-                "warchief:fletcher_premium_catalog",
-                "warchief:fletcher_elite_catalog",
-                "warchief:mason_economy_catalog",
-                "warchief:mason_standard_catalog",
-                "warchief:mason_premium_catalog",
-                "warchief:toolsmith_economy_catalog",
-                "warchief:toolsmith_premium_catalog",
-                "warchief:toolsmith_elite_catalog",
-                "warchief:weaponsmith_economy_catalog",
-                "warchief:weaponsmith_standard_catalog",
-                "warchief:weaponsmith_premium_catalog",
-                "warchief:weaponsmith_elite_catalog",
-                "warchief:armorer_economy_catalog",
-                "warchief:armorer_standard_catalog",
-                "warchief:armorer_premium_catalog",
-                "warchief:armorer_elite_catalog",
-                "warchief:librarian_economy_catalog",
-                "warchief:librarian_standard_catalog",
-                "warchief:librarian_premium_catalog",
-                "warchief:librarian_elite_catalog"
-              ]
-            }
+            "weight": 6,
+            "trigger": "minecraft:become_armorer"
           },
           {
-            "randomize": [
-              {
-                "weight": 50,
-                "add": {
-                  "component_groups": [
-                    "warchief:toolsmith_economy_catalog"
-                  ]
-                }
-              },
-              {
-                "weight": 30,
-                "add": {
-                  "component_groups": [
-                    "warchief:toolsmith_premium_catalog"
-                  ]
-                }
-              },
-              {
-                "weight": 20,
-                "add": {
-                  "component_groups": [
-                    "warchief:toolsmith_elite_catalog"
-                  ]
-                }
-              }
-            ]
+            "weight": 6,
+            "trigger": "minecraft:become_weaponsmith"
           },
           {
-            "randomize": [
-              {
-                "weight": 50,
-                "add": {
-                  "component_groups": [
-                    "warchief:toolsmith_economy_catalog"
-                  ]
-                }
-              },
-              {
-                "weight": 30,
-                "add": {
-                  "component_groups": [
-                    "warchief:toolsmith_premium_catalog"
-                  ]
-                }
-              },
-              {
-                "weight": 20,
-                "add": {
-                  "component_groups": [
-                    "warchief:toolsmith_elite_catalog"
-                  ]
-                }
-              }
-            ]
+            "weight": 6,
+            "trigger": "minecraft:become_toolsmith"
           }
         ]
       },
@@ -4881,252 +4877,38 @@
         ]
       },
       "minecraft:spawn_farmer": {
-        "sequence": [
+        "randomize": [
           {
-            "remove": {
-              "component_groups": [
-                "warchief:farmer_economy_catalog",
-                "warchief:farmer_standard_catalog",
-                "warchief:farmer_premium_catalog",
-                "warchief:farmer_elite_catalog",
-                "warchief:fletcher_economy_catalog",
-                "warchief:fletcher_standard_catalog",
-                "warchief:fletcher_premium_catalog",
-                "warchief:fletcher_elite_catalog",
-                "warchief:mason_economy_catalog",
-                "warchief:mason_standard_catalog",
-                "warchief:mason_premium_catalog",
-                "warchief:toolsmith_economy_catalog",
-                "warchief:toolsmith_premium_catalog",
-                "warchief:toolsmith_elite_catalog",
-                "warchief:weaponsmith_economy_catalog",
-                "warchief:weaponsmith_standard_catalog",
-                "warchief:weaponsmith_premium_catalog",
-                "warchief:weaponsmith_elite_catalog",
-                "warchief:armorer_economy_catalog",
-                "warchief:armorer_standard_catalog",
-                "warchief:armorer_premium_catalog",
-                "warchief:armorer_elite_catalog",
-                "warchief:librarian_economy_catalog",
-                "warchief:librarian_standard_catalog",
-                "warchief:librarian_premium_catalog",
-                "warchief:librarian_elite_catalog"
-              ]
-            }
+            "weight": 5,
+            "trigger": "minecraft:become_farmer"
           },
           {
-            "randomize": [
-              {
-                "weight": 45,
-                "add": {
-                  "component_groups": [
-                    "warchief:mason_economy_catalog"
-                  ]
-                }
-              },
-              {
-                "weight": 35,
-                "add": {
-                  "component_groups": [
-                    "warchief:mason_standard_catalog"
-                  ]
-                }
-              },
-              {
-                "weight": 20,
-                "add": {
-                  "component_groups": [
-                    "warchief:mason_premium_catalog"
-                  ]
-                }
-              }
-            ]
+            "weight": 5,
+            "trigger": "minecraft:become_fisherman"
           },
           {
-            "randomize": [
-              {
-                "weight": 35,
-                "add": {
-                  "component_groups": [
-                    "warchief:farmer_economy_catalog"
-                  ]
-                }
-              },
-              {
-                "weight": 30,
-                "add": {
-                  "component_groups": [
-                    "warchief:farmer_standard_catalog"
-                  ]
-                }
-              },
-              {
-                "weight": 20,
-                "add": {
-                  "component_groups": [
-                    "warchief:farmer_premium_catalog"
-                  ]
-                }
-              },
-              {
-                "weight": 15,
-                "add": {
-                  "component_groups": [
-                    "warchief:farmer_elite_catalog"
-                  ]
-                }
-              }
-            ]
+            "weight": 5,
+            "trigger": "minecraft:become_sheperd"
+          },
+          {
+            "weight": 5,
+            "trigger": "minecraft:become_fletcher"
+          },
+          {
+            "weight": 5,
+            "trigger": "minecraft:become_mason"
           }
         ]
       },
       "minecraft:spawn_librarian": {
-        "sequence": [
+        "randomize": [
           {
-            "remove": {
-              "component_groups": [
-                "warchief:farmer_economy_catalog",
-                "warchief:farmer_standard_catalog",
-                "warchief:farmer_premium_catalog",
-                "warchief:farmer_elite_catalog",
-                "warchief:fletcher_economy_catalog",
-                "warchief:fletcher_standard_catalog",
-                "warchief:fletcher_premium_catalog",
-                "warchief:fletcher_elite_catalog",
-                "warchief:mason_economy_catalog",
-                "warchief:mason_standard_catalog",
-                "warchief:mason_premium_catalog",
-                "warchief:toolsmith_economy_catalog",
-                "warchief:toolsmith_premium_catalog",
-                "warchief:toolsmith_elite_catalog",
-                "warchief:weaponsmith_economy_catalog",
-                "warchief:weaponsmith_standard_catalog",
-                "warchief:weaponsmith_premium_catalog",
-                "warchief:weaponsmith_elite_catalog",
-                "warchief:armorer_economy_catalog",
-                "warchief:armorer_standard_catalog",
-                "warchief:armorer_premium_catalog",
-                "warchief:armorer_elite_catalog",
-                "warchief:librarian_economy_catalog",
-                "warchief:librarian_standard_catalog",
-                "warchief:librarian_premium_catalog",
-                "warchief:librarian_elite_catalog"
-              ]
-            }
+            "weight": 20,
+            "trigger": "minecraft:become_librarian"
           },
           {
-            "randomize": [
-              {
-                "weight": 20,
-                "sequence": [
-                  {
-                    "add": {
-                      "component_groups": [
-                        "librarian",
-                        "adult",
-                        "make_and_receive_love",
-                        "behavior_non_peasant",
-                        "basic_schedule"
-                      ]
-                    },
-                    "remove": {
-                      "component_groups": [
-                        "baby",
-                        "child_schedule"
-                      ]
-                    }
-                  },
-                  {
-                    "randomize": [
-                      {
-                        "weight": 35,
-                        "add": {
-                          "component_groups": [
-                            "warchief:librarian_economy_catalog"
-                          ]
-                        }
-                      },
-                      {
-                        "weight": 30,
-                        "add": {
-                          "component_groups": [
-                            "warchief:librarian_standard_catalog"
-                          ]
-                        }
-                      },
-                      {
-                        "weight": 20,
-                        "add": {
-                          "component_groups": [
-                            "warchief:librarian_premium_catalog"
-                          ]
-                        }
-                      },
-                      {
-                        "weight": 15,
-                        "add": {
-                          "component_groups": [
-                            "warchief:librarian_elite_catalog"
-                          ]
-                        }
-                      }
-                    ]
-                  }
-                ]
-              },
-              {
-                "add": {
-                  "component_groups": [
-                    "cartographer",
-                    "behavior_non_peasant",
-                    "basic_schedule"
-                  ]
-                },
-                "remove": {
-                  "component_groups": [
-                    "baby",
-                    "child_schedule"
-                  ]
-                },
-                "weight": 20
-              }
-            ]
-          },
-          {
-            "randomize": [
-              {
-                "weight": 35,
-                "add": {
-                  "component_groups": [
-                    "warchief:librarian_economy_catalog"
-                  ]
-                }
-              },
-              {
-                "weight": 30,
-                "add": {
-                  "component_groups": [
-                    "warchief:librarian_standard_catalog"
-                  ]
-                }
-              },
-              {
-                "weight": 20,
-                "add": {
-                  "component_groups": [
-                    "warchief:librarian_premium_catalog"
-                  ]
-                }
-              },
-              {
-                "weight": 15,
-                "add": {
-                  "component_groups": [
-                    "warchief:librarian_elite_catalog"
-                  ]
-                }
-              }
-            ]
+            "weight": 20,
+            "trigger": "minecraft:become_cartographer"
           }
         ]
       }

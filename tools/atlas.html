@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="id">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Atlas Phase 06 · Warchief Village</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f8f6ee;color:#202f2b;font:16px/1.5 system-ui,sans-serif}
+main{max-width:1420px;margin:auto;padding:22px 4vw}
+header,.bar,.tools,nav{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header,.bar{justify-content:space-between}
+header{padding-bottom:15px;border-bottom:1px solid #b4bbaa}
+small,header{font:600 12px/1.5 monospace;letter-spacing:.09em;text-transform:uppercase}
+header b{display:flex;gap:12px;align-items:center}
+header b:before{content:"";background:#ab452e;width:19px;height:25px;clip-path:polygon(0 0,100% 0,100% 100%,50% 75%,0 100%)}
+h1{font:normal clamp(30px,4vw,56px)/1.12 Georgia,serif;letter-spacing:-.035em;margin:7px 0}
+section{display:grid;grid-template-columns:minmax(205px,22%) minmax(0,1fr);gap:3vw;margin-top:24px}
+nav{flex-direction:column;align-items:stretch;gap:3px}
+nav small{margin:18px 12px 4px;color:#5d655b}
+nav small:first-child{margin-top:4px}
+button,select{font:inherit;color:inherit;background:none;border:1px solid #acb5a6;border-radius:5px;padding:7px 12px;cursor:pointer}
+nav button{border-color:transparent;text-align:left;display:flex;align-items:center;gap:11px;font-size:15px}
+button span{opacity:.75;font:12px monospace}
+button:hover{background:#e8ecdf}
+button[aria-pressed=true]{background:#254d41;color:white}
+#stage{position:relative;background:radial-gradient(#8799725e .8px,transparent .9px) 0 0/15px 15px,#e7ecde;border:1px solid #ccd2c2;border-radius:8px;overflow:hidden;margin:16px 0}
+canvas{display:block;width:100%;height:clamp(340px,56vh,660px)}
+#info{color:#465e52}
+.tools{font-size:14px}
+label{display:flex;gap:7px;align-items:center;cursor:pointer}
+input{accent-color:#254d41}
+code{font-size:13px;overflow-wrap:anywhere;user-select:all;color:#385148}
+p{font-size:13px;color:#596559;margin-bottom:0}
+#select{display:none}
+#copy{padding:5px 10px;font-size:13px}
+@media(max-width:830px){
+main{padding:14px}section{display:block;margin-top:12px}nav{display:none}#select{display:block;width:100%;margin-bottom:14px}
+canvas{height:47vh}#info{font-size:14px}.bar{gap:6px}header{font-size:10px}button{padding:6px 9px}
+}
+</style>
+<main>
+<header><b>Warchief Village</b><span>Atlas struktur · Phase 06</span></header>
+<section>
+<nav aria-label="Pilih struktur"></nav>
+<article>
+<select id="select" aria-label="Pilih struktur"></select>
+<div class="bar">
+<div><small id="category"></small><h1></h1><div id="info"></div></div>
+<div class="tools">
+<button id="rotate" aria-label="Putar 90 derajat">↻ Putar</button>
+<button id="roof" aria-pressed="false">Buka atap</button>
+<label><input type="checkbox" id="people"> Titik spawn</label>
+</div>
+</div>
+<div id="stage"><canvas aria-label="Model isometrik struktur terpilih"></canvas></div>
+<p id="legend" hidden></p>
+<div class="bar"><code></code><button id="copy">Salin perintah</button></div>
+<p>Tampilan skematis dari denah generator. Tekstur, bentuk blok tipis, rotasi dan kontur tanah bisa berbeda di Bedrock. Jumlah penghuni menunjukkan titik awal. Coba perintah hanya di world uji kosong dengan cheats aktif.</p>
+</article>
+</section>
+</main>
+<script>
+const sites=/*SITES*/[];
+const $=s=>document.querySelector(s);
+const categories=["Desa","Pos Pillager","Kamp Mercenary"];
+const sizes=["Kecil","Sedang","Besar"];
+const unit=["Villager","Pillager","Mercenary"];
+let current=0,angle=0,open=false;
+const colors={
+  grass_block:"8da65d",grass_path:"c5a363",dirt:"916943",coarse_dirt:"aa7952",farmland:"7e502f",
+  cobblestone:"aaa799",cobbled_deepslate:"50535a",stone_bricks:"a9a69e",stone_brick_slab:"b2b2ae",
+  gravel:"b2a798",oak_planks:"c59964",oak_log:"896342",oak_slab:"b58759",birch_planks:"e2c591",
+  dark_oak_log:"473127",dark_oak_stairs:"5e3d2b",dark_oak_planks:"6c4b36",dark_oak_fence:"50382b",
+  brick_block:"b65d46",brick_stairs:"bf654e",stripped_oak_log:"b48a51",white_terracotta:"f7e1d0",
+  white_wool:"fff9ef",black_wool:"262631",red_wool:"bc3827",blue_wool:"315899",gray_wool:"626573",
+  cyan_wool:"13888b",brown_wool:"a87149",spruce_fence:"815736",spruce_planks:"946139",
+  spruce_log:"805939",spruce_stairs:"996440",wooden_door:"b67539",glass_pane:"92c6cd",crafting_table:"b07642",
+  lantern:"ffb12a",soul_lantern:"4edfe5",bell:"ffbf24",water:"5e9bd0",iron_bars:"80929a",bed:"c54741",
+  campfire:"f46e22",target:"faece6",carrots:"6fb440",poppy:"da4a3e",dandelion:"ffd248",chest:"e69928",
+  gray_carpet:"7a797e",ladder:"dda44f",bookshelf:"985c3e",smithing_table:"605a57",composter:"9a6338",
+  fletching_table:"c79b56",cartography_table:"d1b886",grindstone:"807e73",blast_furnace:"6c7070",
+  smoker:"717771",stonecutter_block:"939597",lectern:"d5954f"
+};
+const accent={resident:"#326790",farmer:"#537731",librarian:"#a55220",mercenary:"#08787a",guard:"#9d3528",captain:"#411e23"};
+const titles={resident:"V",farmer:"F",librarian:"L",mercenary:"M",guard:"P",captain:"C"};
+const canvas=$("canvas"),ctx=canvas.getContext("2d");
+function paint(){
+  const site=sites[current],W=canvas.clientWidth,H=canvas.clientHeight,dpr=window.devicePixelRatio||1;
+  canvas.width=W*dpr;canvas.height=H*dpr;
+  ctx.scale(dpr,dpr);
+  function rotate(x,y,z,id){
+    for(let i=0;i<angle;i++) [x,z]=[-z,x];
+    return [x,y,z,id];
+  }
+  const cells=site.cells.filter(c=>!open||c[1]<=1).map(c=>rotate(...c));
+  const height=cells.reduce((h,c)=>Math.max(h,c[1]+1),0);
+  const span=site.width+site.depth;
+  const tilt=open ? .63 : .42, rise=open ? .64 : 1.15;
+  const u=Math.min((W-34)/span,(H-46)/(span*tilt+(height+1)*rise));
+  const ox=W/2,oy=H/2+u*(height-1)*rise/2;
+  const project=(x,y,z)=>[ox+(x-z)*u,oy+((x+z)*tilt-y*rise)*u];
+  function face(points,color){
+    ctx.beginPath();
+    for(const point of points) ctx.lineTo(...point);
+    ctx.closePath();ctx.fillStyle=color;ctx.fill();
+    ctx.strokeStyle=color;ctx.lineWidth=.55;ctx.stroke();
+  }
+  function shade(hex,k){
+    return "rgb("+hex.match(/../g).map(v=>Math.min(255,Math.round(parseInt(v,16)*k))).join(",")+")";
+  }
+  const cube=(x,y,z,name)=>{
+    const hex=colors[name]||"a89070";
+    const small=/lantern|fence|poppy|dandelion|bell|iron_bars/.test(name);
+    const r=small ? .23 : .5;
+    const h=name==="gray_carpet" ? .08 : /bed|carrots|slab|campfire/.test(name) ? .52 : 1;
+    const a=project(x-r,y+h,z-r),b=project(x+r,y+h,z-r),c=project(x+r,y+h,z+r),d=project(x-r,y+h,z+r);
+    const e=project(x+r,y,z-r),f=project(x+r,y,z+r),g=project(x-r,y,z+r);
+    const light=1+.018*((x*19+z*23+y*17)%3);
+    face([d,c,f,g],shade(hex,.84*light));
+    face([b,c,f,e],shade(hex,.67*light));
+    face([a,b,c,d],shade(hex,light));
+  };
+  cells.sort(([x,y,z],[i,j,k])=>x+z-i-k||y-j);
+  for(const [x,y,z,id] of cells) cube(x,y,z,site.palette[id]);
+  $("#legend").hidden=!$("#people").checked;
+  if($("#people").checked){
+    $("#legend").textContent=["F = Farmer · L = Librarian · V = Villager",
+      "P = Pillager · C = Captain di atas menara","M = Mercenary yang belum direkrut"][Math.floor(current/3)];
+    ctx.textAlign="center";ctx.textBaseline="middle";ctx.font="bold 11px monospace";
+    const placed=[];
+    for(const data of site.people){
+      const [x,y,z,key]=rotate(...data);
+      const [px,py]=project(x,open?1:y+1,z);
+      let top=py-7;
+      const direction=top<H/2 ? 1 : -1;
+      for(let n=0;n<placed.length && placed.some(([a,b])=>Math.hypot(px-a,top-b)<21);n++) top+=direction*21;
+      placed.push([px,top]);
+      ctx.fillStyle=accent[key];ctx.strokeStyle=accent[key];ctx.lineWidth=2;
+      ctx.beginPath();ctx.moveTo(px,py);ctx.lineTo(px,top);ctx.stroke();
+      ctx.strokeStyle="white";
+      ctx.beginPath();ctx.arc(px,top,9,0,2*Math.PI);ctx.fill();ctx.stroke();
+      ctx.fillStyle="white";ctx.fillText(titles[key],px,top+1);
+    }
+  }
+}
+function select(i){
+  current=i;
+  const site=sites[i],group=Math.floor(i/3);
+  $("h1").textContent=site.title;
+  $("#category").textContent=categories[group]+" · "+sizes[i%3]+" · "+String(i+1).padStart(2,"0")+"/09";
+  const extra=[site.cells.filter(c=>site.palette[c[3]]==="bed").length/2+" kasur","termasuk 1 Captain",[1,2,5][i%3]+" tenda"][group];
+  $("#info").textContent=site.width+" × "+site.depth+" blok  ·  "+site.people.length+" "+unit[group]+"  ·  "+extra;
+  $("code").textContent="/place structure warchief:"+site.name+" ~ ~-2 ~ true";
+  $("#select").value=i;
+  $("#copy").textContent="Salin perintah";
+  document.querySelectorAll("nav button").forEach((b,j)=>b.setAttribute("aria-pressed",String(i===j)));
+  paint();
+}
+sites.forEach((s,i)=>{
+  s.title=s.name.split("_").map(w=>w[0].toUpperCase()+w.slice(1)).join(" ");
+  if(i%3===0){
+    const group=document.createElement("small");
+    group.textContent=categories[i/3];$("nav").append(group);
+  }
+  const btn=document.createElement("button");
+  const idx=document.createElement("span");
+  idx.textContent=String(i+1).padStart(2,"0");
+  btn.append(idx,s.title);btn.onclick=()=>select(i);$("nav").append(btn);
+  $("#select").add(new Option(s.title,i));
+});
+$("#select").onchange=e=>select(Number(e.target.value));
+$("#rotate").onclick=()=>{angle=(angle+1)%4;paint()};
+$("#roof").onclick=e=>{
+  open=!open;e.target.setAttribute("aria-pressed",String(open));
+  e.target.textContent=open?"Tutup atap":"Buka atap";paint()
+};
+$("#people").onchange=paint;
+$("#copy").onclick=async()=>{
+  try{await navigator.clipboard.writeText($("code").textContent);$("#copy").textContent="Tersalin"}
+  catch{window.getSelection().selectAllChildren($("code"));$("#copy").textContent="Ctrl+C / ⌘C"}
+};
+window.addEventListener("resize",paint);
+select(0);
+</script>
+</html>

@@ -1,0 +1,20 @@
+{
+  "format_version": "1.21.100",
+  "minecraft:block": {
+    "description": {
+      "identifier": "warchief:foundation",
+      "states": {
+        "warchief:role": ["empty", "resident", "farmer", "librarian", "guard", "captain", "mercenary"]
+      }
+    },
+    "components": {
+      "minecraft:geometry": "minecraft:geometry.full_block",
+      "minecraft:material_instances": {
+        "*": {"texture": "cobblestone", "render_method": "opaque"}
+      },
+      "minecraft:loot": "loot_tables/blocks/ih_warchief/empty.json",
+      "minecraft:tick": {"interval_range": [35, 85], "looping": true},
+      "warchief:populate": {}
+    }
+  }
+}

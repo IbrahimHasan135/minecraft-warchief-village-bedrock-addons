@@ -1,0 +1,20 @@
+{
+  "format_version": 2,
+  "header": {
+    "name": "Warchief Village - Scout Camp (Phase 6 preview)",
+    "description": "Test worlds only. Adds rare scout camps in new Plains terrain. Removing the pack leaves placed blocks in the world.",
+    "uuid": "812804a9-9b85-4d2f-a752-107ba2e0c283",
+    "version": [0, 6, 0],
+    "min_engine_version": [1, 26, 40]
+  },
+  "modules": [
+    {
+      "type": "data",
+      "uuid": "e738866e-37e0-4815-8e5b-79f2cf9c7c67",
+      "version": [0, 6, 0]
+    }
+  ],
+  "metadata": {
+    "authors": ["Ibrahim Hasan"]
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "format_version": "1.26.40",
+  "minecraft:structure_template_feature": {
+    "description": {
+      "identifier": "warchief:scout_camp_feature"
+    },
+    "structure_name": "ih_warchief:scout_camp",
+    "adjustment_radius": 0,
+    "facing_direction": "south",
+    "rotate_around_center": true,
+    "ground_level": 0,
+    "constraints": {
+      "grounded": {},
+      "unburied": {},
+      "leveled": { "max_steepness": 0 },
+      "block_intersection": {
+        "block_allowlist": ["minecraft:air"],
+        "only_check_intersection_for_motion_blocking_blocks": false
+      }
+    }
+  }
+}

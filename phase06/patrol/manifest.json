@@ -1,0 +1,14 @@
+{
+  "format_version": 2,
+  "header": {
+    "name": "Warchief Village - Patrols",
+    "description": "More frequent wilderness patrols with variable squad sizes. Uses the Bedrock patrol event.",
+    "uuid": "f87c7536-b2be-4e65-a0e6-7a4163d828cd",
+    "version": [0, 6, 1],
+    "min_engine_version": [1, 26, 40]
+  },
+  "modules": [
+    {"type": "data", "uuid": "b16302c3-2c46-4ecc-8221-fe3190af1e8c", "version": [0, 6, 1]}
+  ],
+  "metadata": {"authors": ["Ibrahim Hasan"]}
+}

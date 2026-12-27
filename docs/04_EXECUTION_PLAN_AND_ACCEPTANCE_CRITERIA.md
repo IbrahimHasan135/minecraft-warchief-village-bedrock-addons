@@ -498,33 +498,40 @@ Acceptance Criteria:
 
 ---
 
-## Phase 6 — Worldgen Research and Optional Strategic Locations
+## Phase 6 — Custom Villages, Pillager Outposts, Mercenary Camps, and Patrol Density
 
 Goal:
-Determine whether village/outpost density can be safely improved.
+Create a denser strategic world using custom permanent Villages, Pillager Outposts, Mercenary Camps, and more frequent Pillager Patrols.
 
 Scope:
-- Research native structure distribution options.
-- Research custom structure features.
-- Research script-assisted placement only if needed.
+- Research native structure distribution options and document their limitations.
+- Create custom Village templates in multiple sizes.
+- Create custom Pillager Outpost templates in multiple sizes.
+- Create permanent Mercenary Camp templates in multiple sizes.
+- Research and test a shorter native Pillager Patrol delay.
+- Research Patrol herd size variation and Captain behavior.
 - Create `docs/WORLDGEN_RESEARCH.md`.
-- Implement only the safest selected approach, if appropriate.
 
 Checkpoint:
-- Worldgen approach is selected based on actual Bedrock capability, not guessing.
+- Custom structures are selected as the primary density solution.
+- Patrol frequency and size behavior are documented from actual Bedrock data.
+- Local QC build 0.6.1 packages the nine layouts, one-time population and the separate native patrol rule. [Research and QC](WORLDGEN_RESEARCH.md) records the offline results. In-game validation is pending.
 
 Tests:
 - Generate new test worlds.
-- Inspect village spacing.
-- Inspect outpost/camp spacing.
+- Inspect custom Village spacing and gameplay behavior.
+- Inspect custom Outpost spacing and gameplay behavior.
+- Inspect permanent Mercenary Camp spacing and recruitment.
+- Inspect Pillager Patrol frequency and herd sizes.
 - Check chunk-generation lag.
 - Check terrain breakage.
 
 Acceptance Criteria:
-- [ ] `docs/WORLDGEN_RESEARCH.md` exists.
-- [ ] Existing-world impact is documented.
-- [ ] New-world requirement is documented.
-- [ ] No severe structure spam or terrain damage.
+- [x] `docs/WORLDGEN_RESEARCH.md` exists.
+- [x] Existing-world impact is documented.
+- [x] New-world requirement is documented.
+- [ ] No severe structure spam, patrol spam, or terrain damage.
+- [ ] Custom Village, Outpost, and Mercenary Camp remain compatible with existing Phase 2–5 systems.
 
 ---
 

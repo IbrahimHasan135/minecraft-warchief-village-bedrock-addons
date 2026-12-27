@@ -838,12 +838,13 @@ This is a technical risk area.
 Gameplay requirement:
 - More villages.
 - More Pillager Outposts.
+- Permanent Mercenary Camps.
 - Shorter distance between strategic locations.
 - More enemy-controlled territory.
 
 Do not assume vanilla structure frequency can always be safely overridden.
 
-Implementation order:
+The current implementation follows Option B. See [Phase 06 research and QC](WORLDGEN_RESEARCH.md) for the evidence, limitations and test matrix.
 
 ### Option A — Native worldgen modification
 Investigate whether current Bedrock format safely supports adjusting structure distribution.
@@ -852,12 +853,18 @@ If stable:
 - Prefer this.
 
 ### Option B — Custom structure generation
-Use structure templates or features to place additional compatible settlements/outposts.
+The optional Worldgen BP generates three sizes per category. All nine original templates share a weighted Jigsaw structure set on a 12-chunk grid with 8 chunks of padding. Each has its own structure ID, pool and fixed layout. Individual floor markers populate loaded locations once. They use existing Villager events, vanilla Pillagers and the Phase 02 wild Mercenary without granting ownership. Cleared posts have no scripted respawn.
+
+Custom Village templates must include beds, workstations, safe paths, and verified Villager population behavior. A structure made only from blocks does not automatically become a functional vanilla Village.
+
+Use several size profiles for each location type. Keep the initial profiles small enough to validate terrain safety and chunk-generation cost before adding large settlements or fortified Outposts.
 
 ### Option C — Script-assisted placement
-Use scripted region/chunk checks and place structures under controlled conditions.
+Reserve scripted region/chunk placement for cases where A/B are insufficient. Phase 06 scripts only populate individual generated markers and report nearby counts on request.
 
-Only use this if A/B are insufficient.
+### Pillager Patrols
+
+The independent Patrols BP overrides `minecraft:pillager_patrol`. Delay values are 300–420, with a 20% chance and the original distance and environmental filters. Herd ranges are 2–5 on Easy, 2–8 on Normal and 3–10 on Hard. Confirm the actual frequency and group sizes in Bedrock before considering any extra scheduler.
 
 ---
 

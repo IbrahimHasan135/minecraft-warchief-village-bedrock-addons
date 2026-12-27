@@ -1,0 +1,23 @@
+{
+  "format_version": "1.26.40",
+  "minecraft:feature_rules": {
+    "description": {
+      "identifier": "warchief:scout_camp_rule",
+      "places_feature": "warchief:scout_camp_feature"
+    },
+    "conditions": {
+      "placement_pass": "surface_pass",
+      "minecraft:biome_filter": [
+        { "test": "has_biome_tag", "operator": "==", "value": "plains" }
+      ]
+    },
+    "distribution": {
+      "iterations": 1,
+      "scatter_chance": { "numerator": 1, "denominator": 128 },
+      "coordinate_eval_order": "zxy",
+      "x": 8,
+      "z": 8,
+      "y": "query.heightmap(variable.worldx, variable.worldz)"
+    }
+  }
+}

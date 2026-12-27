@@ -1,14 +1,17 @@
 {
   "name": "minecraft-warchief-village-bedrock-addons",
-  "version": "0.4.1",
+  "version": "0.5.0",
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "tsc",
+    "build": "tsc && tsc -p tsconfig.phase06.json",
+    "test": "npm run build && node --test tests/*.test.js && python3 -m unittest discover -s tests",
     "watch": "tsc --watch",
     "clean": "rm -f behavior_pack/scripts/*.js behavior_pack/scripts/*.js.map",
-    "validate": "node scripts/validate.js",
-    "package": "python3 tools/package_mcaddon.py"
+    "validate": "node scripts/validate.js && tsc -p tsconfig.phase06.json && python3 -m unittest discover -s tests -p 'test_worldgen*.py'",
+    "package": "python3 tools/package_mcaddon.py",
+    "package:phase6": "npm run build && python3 -m tools.package_phase06",
+    "package:scout-preview": "python3 -m tools.package_scout_camp"
   },
   "devDependencies": {
     "@minecraft/server": "2.9.0",
