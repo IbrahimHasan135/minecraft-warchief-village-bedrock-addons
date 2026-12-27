@@ -43,7 +43,7 @@
                   "quantity": 1
                 }
               ],
-              "trader_exp": 2,
+              "trader_exp": 6,
               "max_uses": 16,
               "reward_exp": true
             },
@@ -61,8 +61,26 @@
                   "quantity": 8
                 }
               ],
-              "trader_exp": 1,
+              "trader_exp": 6,
               "max_uses": 10,
+              "reward_exp": true
+            },
+            {
+              "wants": [
+                {
+                  "item": "minecraft:coal",
+                  "quantity": 22,
+                  "price_multiplier": 0.05
+                }
+              ],
+              "gives": [
+                {
+                  "item": "minecraft:emerald",
+                  "quantity": 1
+                }
+              ],
+              "trader_exp": 6,
+              "max_uses": 16,
               "reward_exp": true
             }
           ]
@@ -212,7 +230,7 @@
                   "quantity": 1
                 }
               ],
-              "trader_exp": 2,
+              "trader_exp": 12,
               "max_uses": 10,
               "reward_exp": true
             },
@@ -230,7 +248,43 @@
                   "quantity": 4
                 }
               ],
-              "trader_exp": 1,
+              "trader_exp": 12,
+              "max_uses": 10,
+              "reward_exp": true
+            },
+            {
+              "wants": [
+                {
+                  "item": "minecraft:copper_ingot",
+                  "quantity": 14,
+                  "price_multiplier": 0.05
+                }
+              ],
+              "gives": [
+                {
+                  "item": "minecraft:emerald",
+                  "quantity": 1
+                }
+              ],
+              "trader_exp": 12,
+              "max_uses": 10,
+              "reward_exp": true
+            },
+            {
+              "wants": [
+                {
+                  "item": "minecraft:emerald",
+                  "quantity": 4,
+                  "price_multiplier": 0.05
+                }
+              ],
+              "gives": [
+                {
+                  "item": "minecraft:iron_ingot",
+                  "quantity": 4
+                }
+              ],
+              "trader_exp": 12,
               "max_uses": 10,
               "reward_exp": true
             }
@@ -358,7 +412,7 @@
                   "quantity": 1
                 }
               ],
-              "trader_exp": 2,
+              "trader_exp": 20,
               "max_uses": 10,
               "reward_exp": true
             },
@@ -376,7 +430,7 @@
                   "quantity": 8
                 }
               ],
-              "trader_exp": 1,
+              "trader_exp": 20,
               "max_uses": 10,
               "reward_exp": true
             },
@@ -394,7 +448,25 @@
                   "quantity": 6
                 }
               ],
-              "trader_exp": 1,
+              "trader_exp": 20,
+              "max_uses": 10,
+              "reward_exp": true
+            },
+            {
+              "wants": [
+                {
+                  "item": "minecraft:iron_ingot",
+                  "quantity": 7,
+                  "price_multiplier": 0.05
+                }
+              ],
+              "gives": [
+                {
+                  "item": "minecraft:emerald",
+                  "quantity": 1
+                }
+              ],
+              "trader_exp": 20,
               "max_uses": 10,
               "reward_exp": true
             }
@@ -445,7 +517,7 @@
                   "quantity": 1
                 }
               ],
-              "trader_exp": 2,
+              "trader_exp": 28,
               "max_uses": 10,
               "reward_exp": true
             },
@@ -463,7 +535,7 @@
                   "quantity": 6
                 }
               ],
-              "trader_exp": 1,
+              "trader_exp": 28,
               "max_uses": 5,
               "reward_exp": true
             },
@@ -481,7 +553,7 @@
                   "quantity": 12
                 }
               ],
-              "trader_exp": 1,
+              "trader_exp": 28,
               "max_uses": 10,
               "reward_exp": true
             },
@@ -499,7 +571,79 @@
                   "quantity": 8
                 }
               ],
-              "trader_exp": 1,
+              "trader_exp": 28,
+              "max_uses": 10,
+              "reward_exp": true
+            },
+            {
+              "wants": [
+                {
+                  "item": "minecraft:redstone",
+                  "quantity": 18,
+                  "price_multiplier": 0.05
+                }
+              ],
+              "gives": [
+                {
+                  "item": "minecraft:emerald",
+                  "quantity": 1
+                }
+              ],
+              "trader_exp": 28,
+              "max_uses": 10,
+              "reward_exp": true
+            },
+            {
+              "wants": [
+                {
+                  "item": "minecraft:emerald",
+                  "quantity": 7,
+                  "price_multiplier": 0.05
+                }
+              ],
+              "gives": [
+                {
+                  "item": "minecraft:gold_ingot",
+                  "quantity": 6
+                }
+              ],
+              "trader_exp": 28,
+              "max_uses": 5,
+              "reward_exp": true
+            },
+            {
+              "wants": [
+                {
+                  "item": "minecraft:emerald",
+                  "quantity": 6,
+                  "price_multiplier": 0.05
+                }
+              ],
+              "gives": [
+                {
+                  "item": "minecraft:redstone",
+                  "quantity": 12
+                }
+              ],
+              "trader_exp": 28,
+              "max_uses": 10,
+              "reward_exp": true
+            },
+            {
+              "wants": [
+                {
+                  "item": "minecraft:emerald",
+                  "quantity": 6,
+                  "price_multiplier": 0.05
+                }
+              ],
+              "gives": [
+                {
+                  "item": "minecraft:lapis_lazuli",
+                  "quantity": 10
+                }
+              ],
+              "trader_exp": 28,
               "max_uses": 10,
               "reward_exp": true
             }
@@ -604,7 +748,7 @@
                   "quantity": 1
                 }
               ],
-              "trader_exp": 2,
+              "trader_exp": 36,
               "max_uses": 5,
               "reward_exp": true
             },
@@ -622,7 +766,43 @@
                   "quantity": 1
                 }
               ],
-              "trader_exp": 1,
+              "trader_exp": 36,
+              "max_uses": 5,
+              "reward_exp": true
+            },
+            {
+              "wants": [
+                {
+                  "item": "minecraft:gold_ingot",
+                  "quantity": 7,
+                  "price_multiplier": 0.05
+                }
+              ],
+              "gives": [
+                {
+                  "item": "minecraft:emerald",
+                  "quantity": 1
+                }
+              ],
+              "trader_exp": 36,
+              "max_uses": 5,
+              "reward_exp": true
+            },
+            {
+              "wants": [
+                {
+                  "item": "minecraft:emerald",
+                  "quantity": 12,
+                  "price_multiplier": 0.05
+                }
+              ],
+              "gives": [
+                {
+                  "item": "minecraft:diamond",
+                  "quantity": 1
+                }
+              ],
+              "trader_exp": 36,
               "max_uses": 5,
               "reward_exp": true
             }

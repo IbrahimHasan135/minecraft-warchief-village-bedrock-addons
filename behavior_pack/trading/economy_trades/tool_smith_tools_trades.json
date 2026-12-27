@@ -43,7 +43,7 @@
                   "quantity": 1
                 }
               ],
-              "trader_exp": 2,
+              "trader_exp": 4,
               "max_uses": 10,
               "reward_exp": true
             }
@@ -66,7 +66,7 @@
                   "quantity": 1
                 }
               ],
-              "trader_exp": 1,
+              "trader_exp": 4,
               "max_uses": 10,
               "reward_exp": true
             },
@@ -84,7 +84,7 @@
                   "quantity": 1
                 }
               ],
-              "trader_exp": 1,
+              "trader_exp": 4,
               "max_uses": 10,
               "reward_exp": true
             },
@@ -194,7 +194,7 @@
                   "quantity": 1
                 }
               ],
-              "trader_exp": 2,
+              "trader_exp": 8,
               "max_uses": 10,
               "reward_exp": true
             }
@@ -253,8 +253,8 @@
                   "quantity": 1
                 }
               ],
-              "trader_exp": 1,
-              "max_uses": 8,
+              "trader_exp": 8,
+              "max_uses": 5,
               "reward_exp": true
             },
             {
@@ -271,8 +271,8 @@
                   "quantity": 1
                 }
               ],
-              "trader_exp": 1,
-              "max_uses": 8,
+              "trader_exp": 8,
+              "max_uses": 5,
               "reward_exp": true
             }
           ]
@@ -322,8 +322,26 @@
                   "quantity": 1
                 }
               ],
-              "trader_exp": 2,
+              "trader_exp": 16,
               "max_uses": 10,
+              "reward_exp": true
+            },
+            {
+              "wants": [
+                {
+                  "item": "minecraft:emerald",
+                  "quantity": 7,
+                  "price_multiplier": 0.2
+                }
+              ],
+              "gives": [
+                {
+                  "item": "minecraft:iron_axe",
+                  "quantity": 1
+                }
+              ],
+              "trader_exp": 16,
+              "max_uses": 5,
               "reward_exp": true
             }
           ]
@@ -373,7 +391,7 @@
                   "quantity": 1
                 }
               ],
-              "trader_exp": 2,
+              "trader_exp": 24,
               "max_uses": 10,
               "reward_exp": true
             }
@@ -396,8 +414,8 @@
                   "quantity": 1
                 }
               ],
-              "trader_exp": 1,
-              "max_uses": 3,
+              "trader_exp": 24,
+              "max_uses": 5,
               "reward_exp": true
             },
             {
@@ -414,8 +432,8 @@
                   "quantity": 1
                 }
               ],
-              "trader_exp": 1,
-              "max_uses": 3,
+              "trader_exp": 24,
+              "max_uses": 5,
               "reward_exp": true
             },
             {
@@ -450,8 +468,8 @@
                   "quantity": 1
                 }
               ],
-              "trader_exp": 1,
-              "max_uses": 3,
+              "trader_exp": 24,
+              "max_uses": 5,
               "reward_exp": true
             }
           ]
@@ -478,7 +496,7 @@
                   "quantity": 1
                 }
               ],
-              "trader_exp": 2,
+              "trader_exp": 32,
               "max_uses": 5,
               "reward_exp": true
             }
@@ -501,8 +519,8 @@
                   "quantity": 1
                 }
               ],
-              "trader_exp": 1,
-              "max_uses": 2,
+              "trader_exp": 32,
+              "max_uses": 5,
               "reward_exp": true
             },
             {
@@ -519,8 +537,8 @@
                   "quantity": 1
                 }
               ],
-              "trader_exp": 1,
-              "max_uses": 2,
+              "trader_exp": 32,
+              "max_uses": 5,
               "reward_exp": true
             },
             {
@@ -555,8 +573,8 @@
                   "quantity": 1
                 }
               ],
-              "trader_exp": 1,
-              "max_uses": 2,
+              "trader_exp": 32,
+              "max_uses": 5,
               "reward_exp": true
             }
           ]
