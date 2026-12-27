@@ -27,83 +27,6 @@
           ]
         },
         {
-          "num_to_select": 1,
-          "trades": [
-            {
-              "wants": [
-                {
-                  "item": "minecraft:emerald",
-                  "quantity": 1,
-                  "price_multiplier": 0.2
-                }
-              ],
-              "gives": [
-                {
-                  "item": "minecraft:stone_axe",
-                  "quantity": 1
-                }
-              ],
-              "trader_exp": 1,
-              "max_uses": 12,
-              "reward_exp": true
-            },
-            {
-              "wants": [
-                {
-                  "item": "minecraft:emerald",
-                  "quantity": 1,
-                  "price_multiplier": 0.2
-                }
-              ],
-              "gives": [
-                {
-                  "item": "minecraft:stone_shovel",
-                  "quantity": 1
-                }
-              ],
-              "trader_exp": 1,
-              "max_uses": 12,
-              "reward_exp": true
-            },
-            {
-              "wants": [
-                {
-                  "item": "minecraft:emerald",
-                  "quantity": 1,
-                  "price_multiplier": 0.2
-                }
-              ],
-              "gives": [
-                {
-                  "item": "minecraft:stone_pickaxe",
-                  "quantity": 1
-                }
-              ],
-              "trader_exp": 1,
-              "max_uses": 12,
-              "reward_exp": true
-            },
-            {
-              "wants": [
-                {
-                  "item": "minecraft:emerald",
-                  "quantity": 1,
-                  "price_multiplier": 0.2
-                }
-              ],
-              "gives": [
-                {
-                  "item": "minecraft:stone_hoe",
-                  "quantity": 1
-                }
-              ],
-              "trader_exp": 1,
-              "max_uses": 12,
-              "reward_exp": true
-            }
-          ]
-        },
-        {
           "num_to_select": -1,
           "trades": [
             {
@@ -123,12 +46,17 @@
               "trader_exp": 2,
               "max_uses": 10,
               "reward_exp": true
-            },
+            }
+          ]
+        },
+        {
+          "num_to_select": -1,
+          "trades": [
             {
               "wants": [
                 {
                   "item": "minecraft:emerald",
-                  "quantity": 5,
+                  "quantity": 3,
                   "price_multiplier": 0.2
                 }
               ],
@@ -146,13 +74,49 @@
               "wants": [
                 {
                   "item": "minecraft:emerald",
-                  "quantity": 5,
+                  "quantity": 3,
                   "price_multiplier": 0.2
                 }
               ],
               "gives": [
                 {
                   "item": "minecraft:stone_axe",
+                  "quantity": 1
+                }
+              ],
+              "trader_exp": 1,
+              "max_uses": 10,
+              "reward_exp": true
+            },
+            {
+              "wants": [
+                {
+                  "item": "minecraft:emerald",
+                  "quantity": 2,
+                  "price_multiplier": 0.2
+                }
+              ],
+              "gives": [
+                {
+                  "item": "minecraft:stone_shovel",
+                  "quantity": 1
+                }
+              ],
+              "trader_exp": 1,
+              "max_uses": 10,
+              "reward_exp": true
+            },
+            {
+              "wants": [
+                {
+                  "item": "minecraft:emerald",
+                  "quantity": 2,
+                  "price_multiplier": 0.2
+                }
+              ],
+              "gives": [
+                {
+                  "item": "minecraft:stone_hoe",
                   "quantity": 1
                 }
               ],
@@ -233,12 +197,53 @@
               "trader_exp": 2,
               "max_uses": 10,
               "reward_exp": true
+            }
+          ]
+        },
+        {
+          "num_to_select": -1,
+          "trades": [
+            {
+              "wants": [
+                {
+                  "item": "minecraft:emerald",
+                  "quantity": 7,
+                  "price_multiplier": 0.2
+                }
+              ],
+              "gives": [
+                {
+                  "item": "minecraft:iron_pickaxe",
+                  "quantity": 1
+                }
+              ],
+              "trader_exp": 1,
+              "max_uses": 8,
+              "reward_exp": true
             },
             {
               "wants": [
                 {
                   "item": "minecraft:emerald",
-                  "quantity": 6,
+                  "quantity": 7,
+                  "price_multiplier": 0.2
+                }
+              ],
+              "gives": [
+                {
+                  "item": "minecraft:iron_axe",
+                  "quantity": 1
+                }
+              ],
+              "trader_exp": 1,
+              "max_uses": 8,
+              "reward_exp": true
+            },
+            {
+              "wants": [
+                {
+                  "item": "minecraft:emerald",
+                  "quantity": 5,
                   "price_multiplier": 0.2
                 }
               ],
@@ -249,7 +254,25 @@
                 }
               ],
               "trader_exp": 1,
-              "max_uses": 5,
+              "max_uses": 8,
+              "reward_exp": true
+            },
+            {
+              "wants": [
+                {
+                  "item": "minecraft:emerald",
+                  "quantity": 5,
+                  "price_multiplier": 0.2
+                }
+              ],
+              "gives": [
+                {
+                  "item": "minecraft:iron_hoe",
+                  "quantity": 1
+                }
+              ],
+              "trader_exp": 1,
+              "max_uses": 8,
               "reward_exp": true
             }
           ]
@@ -283,113 +306,6 @@
           ]
         },
         {
-          "num_to_select": 1,
-          "trades": [
-            {
-              "wants": [
-                {
-                  "item": "minecraft:emerald",
-                  "quantity": 1,
-                  "price_multiplier": 0.2
-                }
-              ],
-              "gives": [
-                {
-                  "item": "minecraft:iron_axe",
-                  "quantity": 1,
-                  "functions": [
-                    {
-                      "function": "enchant_with_levels",
-                      "treasure": false,
-                      "levels": {
-                        "min": 5,
-                        "max": 19
-                      }
-                    }
-                  ]
-                }
-              ],
-              "trader_exp": 10,
-              "max_uses": 3,
-              "reward_exp": true
-            },
-            {
-              "wants": [
-                {
-                  "item": "minecraft:emerald",
-                  "quantity": 2,
-                  "price_multiplier": 0.2
-                }
-              ],
-              "gives": [
-                {
-                  "item": "minecraft:iron_shovel",
-                  "quantity": 1,
-                  "functions": [
-                    {
-                      "function": "enchant_with_levels",
-                      "treasure": false,
-                      "levels": {
-                        "min": 5,
-                        "max": 19
-                      }
-                    }
-                  ]
-                }
-              ],
-              "trader_exp": 10,
-              "max_uses": 3,
-              "reward_exp": true
-            },
-            {
-              "wants": [
-                {
-                  "item": "minecraft:emerald",
-                  "quantity": 3,
-                  "price_multiplier": 0.2
-                }
-              ],
-              "gives": [
-                {
-                  "item": "minecraft:iron_pickaxe",
-                  "quantity": 1,
-                  "functions": [
-                    {
-                      "function": "enchant_with_levels",
-                      "treasure": false,
-                      "levels": {
-                        "min": 5,
-                        "max": 19
-                      }
-                    }
-                  ]
-                }
-              ],
-              "trader_exp": 10,
-              "max_uses": 3,
-              "reward_exp": true
-            },
-            {
-              "wants": [
-                {
-                  "item": "minecraft:emerald",
-                  "quantity": 4,
-                  "price_multiplier": 0.2
-                }
-              ],
-              "gives": [
-                {
-                  "item": "minecraft:diamond_hoe",
-                  "quantity": 1
-                }
-              ],
-              "trader_exp": 10,
-              "max_uses": 3,
-              "reward_exp": true
-            }
-          ]
-        },
-        {
           "num_to_select": -1,
           "trades": [
             {
@@ -408,24 +324,6 @@
               ],
               "trader_exp": 2,
               "max_uses": 10,
-              "reward_exp": true
-            },
-            {
-              "wants": [
-                {
-                  "item": "minecraft:emerald",
-                  "quantity": 7,
-                  "price_multiplier": 0.2
-                }
-              ],
-              "gives": [
-                {
-                  "item": "minecraft:iron_axe",
-                  "quantity": 1
-                }
-              ],
-              "trader_exp": 1,
-              "max_uses": 5,
               "reward_exp": true
             }
           ]
@@ -459,67 +357,6 @@
           ]
         },
         {
-          "num_to_select": 1,
-          "trades": [
-            {
-              "wants": [
-                {
-                  "item": "minecraft:emerald",
-                  "quantity": 12,
-                  "price_multiplier": 0.2
-                }
-              ],
-              "gives": [
-                {
-                  "item": "minecraft:diamond_axe",
-                  "quantity": 1,
-                  "functions": [
-                    {
-                      "function": "enchant_with_levels",
-                      "treasure": false,
-                      "levels": {
-                        "min": 5,
-                        "max": 19
-                      }
-                    }
-                  ]
-                }
-              ],
-              "trader_exp": 15,
-              "max_uses": 3,
-              "reward_exp": true
-            },
-            {
-              "wants": [
-                {
-                  "item": "minecraft:emerald",
-                  "quantity": 5,
-                  "price_multiplier": 0.2
-                }
-              ],
-              "gives": [
-                {
-                  "item": "minecraft:diamond_shovel",
-                  "quantity": 1,
-                  "functions": [
-                    {
-                      "function": "enchant_with_levels",
-                      "treasure": false,
-                      "levels": {
-                        "min": 5,
-                        "max": 19
-                      }
-                    }
-                  ]
-                }
-              ],
-              "trader_exp": 15,
-              "max_uses": 3,
-              "reward_exp": true
-            }
-          ]
-        },
-        {
           "num_to_select": -1,
           "trades": [
             {
@@ -539,7 +376,12 @@
               "trader_exp": 2,
               "max_uses": 10,
               "reward_exp": true
-            },
+            }
+          ]
+        },
+        {
+          "num_to_select": -1,
+          "trades": [
             {
               "wants": [
                 {
@@ -555,14 +397,14 @@
                 }
               ],
               "trader_exp": 1,
-              "max_uses": 5,
+              "max_uses": 3,
               "reward_exp": true
             },
             {
               "wants": [
                 {
                   "item": "minecraft:emerald",
-                  "quantity": 12,
+                  "quantity": 14,
                   "price_multiplier": 0.2
                 }
               ],
@@ -573,7 +415,43 @@
                 }
               ],
               "trader_exp": 1,
-              "max_uses": 5,
+              "max_uses": 3,
+              "reward_exp": true
+            },
+            {
+              "wants": [
+                {
+                  "item": "minecraft:emerald",
+                  "quantity": 10,
+                  "price_multiplier": 0.2
+                }
+              ],
+              "gives": [
+                {
+                  "item": "minecraft:diamond_shovel",
+                  "quantity": 1
+                }
+              ],
+              "trader_exp": 1,
+              "max_uses": 3,
+              "reward_exp": true
+            },
+            {
+              "wants": [
+                {
+                  "item": "minecraft:emerald",
+                  "quantity": 10,
+                  "price_multiplier": 0.2
+                }
+              ],
+              "gives": [
+                {
+                  "item": "minecraft:diamond_hoe",
+                  "quantity": 1
+                }
+              ],
+              "trader_exp": 1,
+              "max_uses": 3,
               "reward_exp": true
             }
           ]
@@ -583,39 +461,6 @@
     {
       "total_exp_required": 250,
       "groups": [
-        {
-          "num_to_select": 1,
-          "trades": [
-            {
-              "wants": [
-                {
-                  "item": "minecraft:emerald",
-                  "quantity": 13,
-                  "price_multiplier": 0.2
-                }
-              ],
-              "gives": [
-                {
-                  "item": "minecraft:diamond_pickaxe",
-                  "quantity": 1,
-                  "functions": [
-                    {
-                      "function": "enchant_with_levels",
-                      "treasure": false,
-                      "levels": {
-                        "min": 5,
-                        "max": 19
-                      }
-                    }
-                  ]
-                }
-              ],
-              "trader_exp": 30,
-              "max_uses": 3,
-              "reward_exp": true
-            }
-          ]
-        },
         {
           "num_to_select": -1,
           "trades": [
@@ -636,12 +481,17 @@
               "trader_exp": 2,
               "max_uses": 5,
               "reward_exp": true
-            },
+            }
+          ]
+        },
+        {
+          "num_to_select": -1,
+          "trades": [
             {
               "wants": [
                 {
                   "item": "minecraft:emerald",
-                  "quantity": 18,
+                  "quantity": 16,
                   "price_multiplier": 0.2
                 }
               ],
@@ -652,7 +502,7 @@
                 }
               ],
               "trader_exp": 1,
-              "max_uses": 5,
+              "max_uses": 2,
               "reward_exp": true
             },
             {
@@ -670,7 +520,43 @@
                 }
               ],
               "trader_exp": 1,
-              "max_uses": 5,
+              "max_uses": 2,
+              "reward_exp": true
+            },
+            {
+              "wants": [
+                {
+                  "item": "minecraft:emerald",
+                  "quantity": 12,
+                  "price_multiplier": 0.2
+                }
+              ],
+              "gives": [
+                {
+                  "item": "minecraft:diamond_shovel",
+                  "quantity": 1
+                }
+              ],
+              "trader_exp": 1,
+              "max_uses": 2,
+              "reward_exp": true
+            },
+            {
+              "wants": [
+                {
+                  "item": "minecraft:emerald",
+                  "quantity": 12,
+                  "price_multiplier": 0.2
+                }
+              ],
+              "gives": [
+                {
+                  "item": "minecraft:diamond_hoe",
+                  "quantity": 1
+                }
+              ],
+              "trader_exp": 1,
+              "max_uses": 2,
               "reward_exp": true
             }
           ]

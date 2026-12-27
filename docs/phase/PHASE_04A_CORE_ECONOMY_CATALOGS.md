@@ -203,14 +203,16 @@ Economic purpose:
 Focus:
 - Stone Pickaxe
 - Stone Axe
+- Stone Shovel
+- Stone Hoe
 - Iron Pickaxe
 - Iron Axe
 - Iron Shovel
 - Iron Hoe
-- later higher-tier tools
+- full later higher-tier tool sets
 
 Economic purpose:
-- finished tool supplier;
+- finished full-set tool supplier;
 - convenience instead of raw materials.
 
 ### D — Precious Materials Broker
@@ -233,7 +235,9 @@ Economic purpose:
 ### A — Militia Supplier
 Focus:
 - Stone Sword
+- Stone Axe
 - Iron Sword
+- Iron Axe
 - Shield
 - cheap mass military weapons
 
@@ -243,7 +247,9 @@ Economic purpose:
 ### B — Infantry Smith
 Focus:
 - Stone Sword
+- Stone Axe
 - Iron Sword
+- Iron Axe
 - Shield
 - organized infantry supply
 
@@ -340,6 +346,10 @@ Focus:
 
 Economic purpose:
 - gateway to Warchief military administration.
+
+Phase 04B implementation note:
+- Conscription Writ and normal Banner convenience trades are guaranteed across all Librarian catalog variants at the intended tiers.
+- Warchief Administrator remains the thematic strategic catalog, but basic Warchief access must not disappear because a Librarian rolled Scholar, Enchantment Specialist, or Utility.
 
 ### C — Enchantment Specialist
 Focus:

@@ -346,13 +346,18 @@
               "trader_exp": 2,
               "max_uses": 10,
               "reward_exp": true
-            },
+            }
+          ]
+        },
+        {
+          "num_to_select": -1,
+          "trades": [
             {
               "wants": [
                 {
                   "item": "minecraft:emerald",
                   "quantity": 8,
-                  "price_multiplier": 0.05
+                  "price_multiplier": 0.2
                 }
               ],
               "gives": [
@@ -361,8 +366,8 @@
                   "quantity": 1
                 }
               ],
-              "trader_exp": 1,
-              "max_uses": 4,
+              "trader_exp": 10,
+              "max_uses": 8,
               "reward_exp": true
             }
           ]
@@ -492,13 +497,18 @@
               "trader_exp": 2,
               "max_uses": 5,
               "reward_exp": true
-            },
+            }
+          ]
+        },
+        {
+          "num_to_select": -1,
+          "trades": [
             {
               "wants": [
                 {
                   "item": "minecraft:emerald",
                   "quantity": 3,
-                  "price_multiplier": 0.05
+                  "price_multiplier": 0.2
                 }
               ],
               "gives": [
@@ -507,8 +517,8 @@
                   "quantity": 1
                 }
               ],
-              "trader_exp": 1,
-              "max_uses": 5,
+              "trader_exp": 5,
+              "max_uses": 12,
               "reward_exp": true
             }
           ]
@@ -615,13 +625,18 @@
               "trader_exp": 2,
               "max_uses": 10,
               "reward_exp": true
-            },
+            }
+          ]
+        },
+        {
+          "num_to_select": -1,
+          "trades": [
             {
               "wants": [
                 {
                   "item": "minecraft:emerald",
                   "quantity": 10,
-                  "price_multiplier": 0.05
+                  "price_multiplier": 0.2
                 }
               ],
               "gives": [
@@ -630,8 +645,8 @@
                   "quantity": 2
                 }
               ],
-              "trader_exp": 1,
-              "max_uses": 5,
+              "trader_exp": 10,
+              "max_uses": 4,
               "reward_exp": true
             }
           ]

@@ -1,5 +1,5 @@
-import { EntityComponentTypes, EntityDamageCause, EquipmentSlot, ItemComponentTypes, ItemStack, system, world } from "@minecraft/server";
 import { BOW_WEAPON, isBowWeapon, syncUnitCombatRole } from "../phase03_5/archerBow";
+import { EntityComponentTypes, EntityDamageCause, EquipmentSlot, ItemComponentTypes, ItemStack, system, world } from "@minecraft/server";
 const VILLAGER_SOLDIER = "minecraft:iron_golem";
 const MERCENARY = "minecraft:wolf";
 const REPLACED_TYPES = new Set([VILLAGER_SOLDIER, MERCENARY]);

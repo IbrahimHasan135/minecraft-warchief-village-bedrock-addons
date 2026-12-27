@@ -279,12 +279,17 @@ Purpose:
 
 ### Expert
 - 14E → Diamond Pickaxe
-- 12E → Diamond Axe
+- 14E → Diamond Axe
+- 10E → Diamond Shovel
+- 10E → Diamond Hoe
 - stock: Low
 
 ### Master
-- 18E → premium Diamond tool
-- 16E → second Diamond tool option
+- 16E → Diamond Pickaxe
+- 16E → Diamond Axe
+- 12E → Diamond Shovel
+- 12E → Diamond Hoe
+- stock: Very Low
 
 Purpose:
 - manufactured equipment, not raw-material efficiency.
@@ -330,10 +335,12 @@ This must be tested aggressively for balance.
 
 ### Expert
 - 8E → Iron Sword
+- 8E → Iron Axe
 - high stock
 
 ### Master
 - 14E → Diamond Sword
+- 15E → Diamond Axe
 - Low stock
 
 Purpose:
@@ -343,10 +350,12 @@ Purpose:
 
 ### Expert
 - 9E → Iron Sword
+- 9E → Iron Axe
 - Medium stock
 
 ### Master
 - 16E → Diamond Sword
+- 17E → Diamond Axe
 - Low stock
 
 ## Specialist Arms Smith — Premium
@@ -357,6 +366,7 @@ Purpose:
 
 ### Master
 - 18E → Diamond Sword
+- 19E → Diamond Axe
 - Low stock
 - specialty offensive supply
 
@@ -364,10 +374,12 @@ Purpose:
 
 ### Expert
 - 14E → Diamond Sword
+- 17E → Diamond Axe
 - Very Low stock
 
 ### Master
 - 28E → Netherite Sword
+- 30E → Netherite Axe
 - Very Low stock
 
 This direct Netherite equipment trade is allowed only at Elite/Master and must remain extremely expensive.
@@ -385,41 +397,41 @@ rather than lowering the price.
 ## Militia Armorer — Economy
 
 ### Expert
-- 10E → Iron armor piece
+- full Iron armor set available by piece
 - Medium stock
 
 ### Master
-- 16E → Diamond armor piece
+- full Diamond armor set available by piece
 - Low stock
 
 ## Iron Quartermaster — Standard
 
 ### Expert
-- 12E → Iron Chestplate
+- full Iron armor set available by piece
 - Medium stock
 
 ### Master
-- 18E → Diamond armor piece
+- full Diamond armor set available by piece
 - Low stock
 
 ## Heavy Armorer — Premium
 
 ### Expert
-- 16E → Diamond Boots/Helmet-equivalent slot
+- full Diamond armor set available by piece
 - Low stock
 
 ### Master
-- 22E → Diamond Chestplate / premium armor
+- full Diamond armor set available by piece
 - Very Low stock
 
 ## Elite Armorer — Elite
 
 ### Expert
-- 18E → Diamond armor piece
+- full Diamond armor set available by piece
 - Very Low stock
 
 ### Master
-- 32E → Netherite armor piece
+- full Netherite armor set available by piece
 - Very Low stock
 
 Netherite armor should remain rarer and more expensive than Diamond.
@@ -451,6 +463,12 @@ This remains expensive by design.
 ## Warchief Administrator — Standard / Strategic
 
 This is the required military-economy variant.
+
+Runtime availability rule:
+
+    Conscription Writ and normal Banner convenience trades are guaranteed on every Librarian catalog variant at the intended tiers.
+
+Warchief Administrator remains the thematic strategic identity, but basic Warchief access must not depend on rolling this one catalog.
 
 ### Journeyman
 
