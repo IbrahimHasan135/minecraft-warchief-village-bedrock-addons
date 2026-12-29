@@ -115,10 +115,11 @@ class PackTest(unittest.TestCase):
                 template = json.loads(self.generated[
                     f"features/{child.removeprefix('warchief:')}.json"
                 ])["minecraft:structure_template_feature"]
+                self.assertTrue(template["structure_name"].startswith("warchief:"))
                 self.assertEqual(template["adjustment_radius"], 8)
                 self.assertEqual(template["facing_direction"], "random")
                 self.assertEqual(template["constraints"], {"grounded": {}})
-                path = "structures/" + template["structure_name"] + ".mcstructure"
+                path = "structures/" + template["structure_name"].split(":", 1)[1] + ".mcstructure"
                 self.assertIn(path, self.generated)
                 self.assertNotIn(b"JigsawBlock", self.generated[path])
 

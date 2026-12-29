@@ -67,7 +67,7 @@ Contoh feature yang perlu dibuat:
   "format_version": "1.20.30",
   "minecraft:structure_template_feature": {
     "description": {"identifier": "warchief:village_feature"},
-    "structure_name": "ih_warchief/village",
+    "structure_name": "warchief:ih_warchief_feature/village",
     "adjustment_radius": 8,
     "facing_direction": "random",
     "constraints": {

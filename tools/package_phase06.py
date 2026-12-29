@@ -61,7 +61,7 @@ def structure_template_feature(identifier, template):
         # Feature placement uses a plain template. Jigsaw anchors are kept in
         # the separate manual-fallback copy and must not be part of grounded
         # feature placement.
-        structure_name="ih_warchief_feature/" + template,
+        structure_name="warchief:ih_warchief_feature/" + template,
         adjustment_radius=8,
         facing_direction="random",
         constraints={"grounded": {}},
