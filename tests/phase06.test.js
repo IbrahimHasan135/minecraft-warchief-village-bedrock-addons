@@ -10,7 +10,7 @@ registerHooks({
     return next(name, context);
   }
 });
-await import("../build/phase06/main.js");
+await import("../behavior_pack/scripts/phase06/main.js");
 
 let component, block, dimension, player, spawned, role;
 system.beforeEvents.startup.fire({
@@ -39,7 +39,13 @@ beforeEach(() => {
   dimension = player.dimension = {
     id: "minecraft:overworld", heightRange: { min: -64, max: 320 },
     getEntities: () => spawned,
-    getBlocks: () => ({ getBlockLocationIterator: () => block.typeId === "warchief:foundation" ? [block] : [] }),
+    getBlocks: ({ from, to }, filter, allowUnloaded) => {
+      assert.ok(allowUnloaded);
+      assert.deepEqual(filter.includeTypes, ["warchief:foundation"]);
+      assert.ok((to.x - from.x + 1) * (to.y - from.y + 1) * (to.z - from.z + 1) <= 32768);
+      const inside = ["x", "y", "z"].every(k => from[k] <= block[k] && block[k] <= to[k]);
+      return { getBlockLocationIterator: () => inside && block.typeId === "warchief:foundation" ? [block] : [] };
+    },
     spawnEntity(typeId, at, options) {
       assert.equal(block.typeId, "minecraft:cobblestone");
       const tags = [];
@@ -187,4 +193,25 @@ test("06 operator status separates garrison captains from observed patrol promot
   status();
   assert.match(player.messages[1], /reload=1/);
   assert.equal(spawned.length, 1);
+});
+
+test("06 counts each marker once on tile boundaries and remembers one observed point per category", () => {
+  block.x = 0;
+  block.z = 0;
+  status();
+  assert.match(player.messages.at(-1), /tersisa=1/);
+  for (const [x, name] of [[-32, "guard"], [32, "resident"], [1, "mercenary"], [0, "captain"]]) {
+    spawned.length = 0;
+    block.x = x;
+    role = name;
+    block.typeId = "warchief:foundation";
+    tick();
+  }
+  status();
+  const log = player.messages.at(-1);
+  assert.match(log, /termasuk \/place/);
+  assert.match(log, /Desa 32 64 0/);
+  assert.match(log, /Camp 1 64 0/);
+  assert.match(log, /Pos 0 64 0/);
+  assert.doesNotMatch(log, /Pos -32/);
 });

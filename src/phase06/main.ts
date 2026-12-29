@@ -5,6 +5,8 @@ import {
 
 const foundation = "warchief:foundation";
 const floor = "minecraft:cobblestone";
+// At most three points, reset on reload. A marker doesn't distinguish /place from generation.
+const lastSpawn = new Map<string, string>();
 const roles: Record<string, [string, string]> = {
   resident: ["minecraft:villager_v2", "minecraft:become_unskilled"],
   farmer: ["minecraft:villager_v2", "minecraft:become_farmer"],
@@ -55,6 +57,8 @@ function populate(block: Block): void {
   try {
     const entity = spawn(dimension, at, role);
     entity.addTag("warchief:p06_" + role);
+    const category = hostile ? "Pos" : role === "mercenary" ? "Camp" : "Desa";
+    lastSpawn.set(category, `${x} ${y + 1} ${z}`);
     // Profession events set the variant. The core village event skips its age/job
     // roll when that component exists, but still applies biome clothing and skin.
     if (entity.typeId === "minecraft:villager_v2") {
@@ -98,13 +102,18 @@ function status(player: Player): string {
   const { dimension, location } = player;
   if (dimension.id !== "minecraft:overworld") return "Hanya di Overworld.";
   const x = Math.floor(location.x), y = Math.floor(location.y), z = Math.floor(location.z);
-  const volume = new BlockVolume(
-    { x: x - 32, y: Math.max(y - 12, dimension.heightRange.min), z: z - 32 },
-    { x: x + 32, y: Math.min(y + 12, dimension.heightRange.max - 1), z: z + 32 }
-  );
-  const matches = dimension.getBlocks(volume, { includeTypes: [foundation] }, true);
   let markers = 0;
-  for (const _ of matches.getBlockLocationIterator()) markers++;
+  // Four disjoint tiles keep each query below 32K blocks, even near unloaded chunks.
+  for (const [x0, x1] of [[x - 32, x], [x + 1, x + 32]]) {
+    for (const [z0, z1] of [[z - 32, z], [z + 1, z + 32]]) {
+      const volume = new BlockVolume(
+        { x: x0, y: Math.max(y - 12, dimension.heightRange.min), z: z0 },
+        { x: x1, y: Math.min(y + 12, dimension.heightRange.max - 1), z: z1 }
+      );
+      const matches = dimension.getBlocks(volume, { includeTypes: [foundation] }, true);
+      for (const _ of matches.getBlockLocationIterator()) markers++;
+    }
+  }
   const counts: Record<string, number> = {};
   let pillagers = 0, captains = 0;
   for (const e of dimension.getEntities({ location, maxDistance: 48 })) {
@@ -122,7 +131,9 @@ function status(player: Player): string {
     `Penanda tersisa=${markers} | mobSpawning=${world.gameRules.doMobSpawning} | ${world.getDifficulty()}`,
     `Penghuni bertanda dalam 48 blok ${JSON.stringify(counts)}`,
     `Semua Pillager dalam 48 blok=${pillagers} (Captain=${captains})`,
-    `Promosi Captain Patrol teramati di Overworld sejak reload=${patrols}`
+    `Promosi Captain Patrol teramati di Overworld sejak reload=${patrols}`,
+    "Spawn penanda terakhir sesi ini (termasuk /place) " +
+      (Array.from(lastSpawn, ([name, pos]) => name + " " + pos).join(" | ") || "belum ada")
   ].join("\n");
 }
 

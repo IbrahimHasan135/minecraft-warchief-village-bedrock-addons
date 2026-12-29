@@ -1,4 +1,4 @@
-"""Two original pixel motifs for distinguishing the optional packs in Bedrock."""
+"""Original pixel motifs for the behavior and resource packs."""
 
 from struct import pack
 from zlib import compress, crc32

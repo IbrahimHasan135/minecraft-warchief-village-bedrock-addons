@@ -1,9 +1,0 @@
-{
-  "extends": "./tsconfig.json",
-  "compilerOptions": {
-    "rootDir": "src/phase06",
-    "outDir": "build/phase06",
-    "sourceMap": false
-  },
-  "include": ["src/phase06/main.ts"]
-}

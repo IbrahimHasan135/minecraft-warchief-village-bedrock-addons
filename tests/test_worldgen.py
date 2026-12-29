@@ -6,43 +6,55 @@ import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
+from unittest.mock import patch
 from zipfile import ZipFile
 
 from tools import package_mcaddon as core, package_phase06 as packs
 from tools.settlements import LOOT, village, camp, outpost
 
 
-def unpack(source):
-    buf = BytesIO()
-    packs.package(source, buf)
-    with ZipFile(buf) as archive:
+def unpack(data):
+    with ZipFile(BytesIO(data)) as archive:
+        assert archive.testzip() is None
+        assert len(set(archive.namelist())) == len(archive.namelist())
         return {path: archive.read(path) for path in archive.namelist()}
 
 
 class PackTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.generated = unpack(packs.WORLDGEN)
-        cls.patrol = unpack(packs.PATROL)
+        buffer = BytesIO()
+        core.bundle(buffer)
+        cls.files = unpack(buffer.getvalue())
+        cls.generated, cls.assets = [unpack(cls.files[label + ".mcpack"]) for _, label in core.PACKS]
 
-    def test_isolation_uuids_and_script_entry(self):
-        bp, rp = [core.read_manifest(core.ROOT / path) for path, _ in core.PACKS]
-        gen, patrol = [json.loads(pack["manifest.json"]) for pack in (self.generated, self.patrol)]
-        ids = [part["uuid"] for manifest in (bp, rp, gen, patrol)
-               for part in (manifest["header"], *manifest["modules"])]
+    def test_combined_import_uuids_and_script_entry(self):
+        self.assertEqual(set(self.files), {label + ".mcpack" for _, label in core.PACKS})
+        bp, rp = [json.loads(pack["manifest.json"]) for pack in (self.generated, self.assets)]
+        ids = [part["uuid"] for manifest in (bp, rp) for part in (manifest["header"], *manifest["modules"])]
         self.assertEqual(len(ids), len(set(ids)))
-        self.assertEqual(gen["dependencies"], [
-            {key: bp["header"][key] for key in ("uuid", "version")},
+        self.assertEqual(bp["dependencies"], [
+            {key: rp["header"][key] for key in ("uuid", "version")},
             {"module_name": "@minecraft/server", "version": "2.9.0"},
         ])
-        self.assertNotIn("dependencies", patrol)
-        for manifest in (gen, patrol):
+        self.assertEqual(rp["dependencies"], [{key: bp["header"][key] for key in ("uuid", "version")}])
+        self.assertEqual(rp["header"]["pack_scope"], "world")
+        for manifest in (bp, rp):
             self.assertEqual(manifest["header"]["min_engine_version"], [1, 26, 40])
+            self.assertEqual(manifest["header"]["version"], [int(n) for n in core.VERSION.split(".")])
             for module in manifest["modules"]:
                 self.assertEqual(module["version"], manifest["header"]["version"])
-        script, = [mod for mod in gen["modules"] if mod["type"] == "script"]
-        self.assertIn(b"warchief:populate", self.generated[script["entry"]])
-        self.assertFalse(any(path.startswith(("entities/", "trading/", "spawn_rules/")) for path in self.generated))
+        script, = [mod for mod in bp["modules"] if mod["type"] == "script"]
+        for module in ("phase05/attacks", "phase06/main"):
+            self.assertIn(f"./{module}.js".encode(), self.generated[script["entry"]])
+            self.assertIn("scripts/" + module + ".js", self.generated)
+        self.assertIn(b"warchief:populate", self.generated["scripts/phase06/main.js"])
+        for (folder, label), pack in zip(core.PACKS, (self.generated, self.assets), strict=True):
+            self.assertEqual(core.pack_bytes(folder), self.files[label + ".mcpack"])
+            root = core.ROOT / folder
+            for path in root.rglob("*"):
+                if path.is_file() and core.should_include(path):
+                    self.assertEqual(path.read_bytes(), pack[path.relative_to(root).as_posix()])
 
     def test_shared_grid_resolves_all_nine_profiles(self):
         def definition(path, kind):
@@ -52,9 +64,10 @@ class PackTest(unittest.TestCase):
         grid = definition("structure_sets/settlements", "structure_set")
         self.assertEqual(grid["placement"]["type"], "minecraft:random_spread")
         self.assertGreater(grid["placement"]["spacing"], grid["placement"]["separation"])
-        self.assertEqual(grid["placement"]["spacing"], 12)
+        self.assertEqual(grid["placement"]["spacing"], 5)
+        self.assertEqual(grid["placement"]["separation"], 3)
         self.assertEqual(len(grid["structures"]), 9)
-        self.assertEqual([s["weight"] for s in grid["structures"]], [4, 5, 2, 5, 5, 2, 4, 3, 1])
+        self.assertEqual([s["weight"] for s in grid["structures"]], [4, 5, 3, 5, 5, 3, 4, 4, 3])
         paths = set()
         for choice in grid["structures"]:
             key = choice["structure"]
@@ -65,37 +78,24 @@ class PackTest(unittest.TestCase):
             self.assertEqual(desc["heightmap_projection"], "world_surface")
             self.assertEqual(desc["step"], "surface_structures")
             self.assertEqual(desc["terrain_adaptation"], "beard_thin")
-            self.assertEqual(desc["start_height"]["value"]["absolute"], -1)
-            self.assertEqual({f["value"] for f in desc["biome_filters"][0]["any_of"]},
-                             {"plains", "savanna", "taiga", "ice_plains", "desert"})
+            self.assertEqual(desc["start_height"]["value"]["absolute"], 0)
+            self.assertEqual(desc["start_jigsaw_name"], "warchief:floor")
+            self.assertEqual([(f["test"], f["operator"], f["value"]) for f in desc["biome_filters"]],
+                             [("has_biome_tag", "==", "overworld"), ("has_biome_tag", "!=", "ocean"),
+                              ("has_biome_tag", "!=", "river")])
             pool = definition("template_pools/" + name, "template_pool")
             self.assertEqual(desc["start_pool"], pool["description"]["identifier"])
-            element, = pool["elements"]
-            self.assertEqual(element["element"]["element_type"], "minecraft:single_pool_element")
-            path = "structures/" + element["element"]["location"] + ".mcstructure"
-            self.assertTrue(self.generated[path].startswith(b"\x0a\x00\x00"))
-            paths.add(path)
-        self.assertEqual(len(paths), 9)
+            self.assertEqual(len(pool["elements"]), 2 if name in ("hamlet", "village", "town") else 1)
+            for element in pool["elements"]:
+                self.assertEqual(element["element"]["element_type"], "minecraft:single_pool_element")
+                path = "structures/" + element["element"]["location"] + ".mcstructure"
+                structure = self.generated[path]
+                self.assertTrue(structure.startswith(b"\x0a\x00\x00"))
+                self.assertEqual(structure.count(b"JigsawBlock"), 1)
+                self.assertEqual(structure.count(desc["start_jigsaw_name"].encode()), 1)
+                paths.add(path)
+        self.assertEqual(len(paths), 12)
         self.assertEqual(paths, {k for k in self.generated if k.endswith(".mcstructure")})
-
-    def test_combined_import_keeps_each_pack_independent(self):
-        with TemporaryDirectory() as temp:
-            inputs = [Path(temp) / (name + ".mcpack") for name in ("Worldgen", "Patrols")]
-            for source, path in zip((packs.WORLDGEN, packs.PATROL), inputs):
-                packs.package(source, path)
-            buffer = BytesIO()
-            packs.bundle(buffer, inputs)
-            with ZipFile(buffer) as archive:
-                for path in inputs:
-                    self.assertEqual(archive.read(path.name), path.read_bytes())
-                for folder, label in core.PACKS:
-                    root = core.ROOT / folder
-                    with ZipFile(BytesIO(archive.read(label + ".mcpack"))) as inner:
-                        self.assertIsNone(inner.testzip())
-                        self.assertEqual({key: inner.read(key) for key in inner.namelist()}, {
-                            path.relative_to(root).as_posix(): path.read_bytes()
-                            for path in root.rglob("*") if path.is_file() and core.should_include(path)
-                        })
 
     def test_atlas_shows_the_same_layouts(self):
         with TemporaryDirectory() as temp:
@@ -104,8 +104,8 @@ class PackTest(unittest.TestCase):
             html = output.read_text(encoding="utf-8")
             profiles, _ = json.JSONDecoder().raw_decode(html.split("const sites=", 1)[1])
             self.assertEqual([site["name"] for site in profiles], [
-                name for _, names, _ in packs.PROFILES for name in names])
-            self.assertEqual([len(site["people"]) for site in profiles], [3, 7, 13, 3, 6, 10, 2, 4, 9])
+                name for build, names, _ in packs.PROFILES for name in names for _ in range(2 if build == village else 1)])
+            self.assertEqual([len(site["people"]) for site in profiles], [3, 3, 7, 7, 13, 13, 3, 6, 10, 2, 4, 9])
             self.assertNotIn("https://", html)
 
     def test_tick_and_loot_references(self):
@@ -117,19 +117,19 @@ class PackTest(unittest.TestCase):
         self.assertTrue(block["components"]["minecraft:tick"]["looping"])
         self.assertEqual(json.loads(self.generated[block["components"]["minecraft:loot"]])["pools"], [])
         self.assertNotIn(b"emerald", self.generated[LOOT])
-        self.assertNotIn(b"emerald", self.generated["scripts/main.js"])
+        self.assertNotIn(b"emerald", self.generated["scripts/phase06/main.js"])
 
     def test_patrol_is_one_native_rule_per_difficulty(self):
         path = "spawn_rules/pillager_patrol.json"
-        self.assertEqual({k for k in self.patrol if k.endswith(".json")}, {"manifest.json", path})
-        rule = json.loads(self.patrol[path])["minecraft:spawn_rules"]
+        self.assertEqual({k for k in self.generated if k.startswith("spawn_rules/")}, {path})
+        rule = json.loads(self.generated[path])["minecraft:spawn_rules"]
         self.assertEqual(rule["description"], {"identifier": "minecraft:pillager_patrol", "population_control": "pillager"})
         self.assertEqual(len(rule["conditions"]), 3)
-        for condition, (difficulty, lo, hi) in zip(rule["conditions"], [("easy", 2, 5), ("normal", 2, 8), ("hard", 3, 10)]):
+        for condition, (difficulty, lo, hi) in zip(rule["conditions"], [("easy", 2, 3), ("normal", 2, 4), ("hard", 3, 5)]):
             self.assertEqual(condition["minecraft:difficulty_filter"], {"min": difficulty, "max": difficulty})
             self.assertEqual(condition["minecraft:world_age_filter"], {"min": 6000})
             self.assertEqual(condition["minecraft:delay_filter"], {
-                "identifier": "minecraft:pillager_patrol_" + difficulty, "min": 300, "max": 420, "spawn_chance": 20,
+                "identifier": "minecraft:pillager_patrol_" + difficulty, "min": 240, "max": 360, "spawn_chance": 25,
             })
             self.assertEqual(condition["minecraft:mob_event_filter"]["event"], "minecraft:pillager_patrols_event")
             self.assertEqual(condition["minecraft:distance_filter"], {"min": 24, "max": 48})
@@ -161,6 +161,26 @@ def paths(site, start, level):
 
 
 class LayoutTest(unittest.TestCase):
+    def test_floor_anchor_is_centered_at_zero_in_every_encoded_layout(self):
+        for build, names, _ in packs.PROFILES:
+            for size, name in enumerate(names):
+                for label, site in packs.layouts(build, name, size):
+                    with self.subTest(template=label), patch("tools.settlements.encode") as encode:
+                        site.binary()
+                        dims, cells, entities = encode.call_args.args
+                        center = (site.radius, 0, site.depth)
+                        self.assertLessEqual(max(dims[0], dims[2]), 16 * packs.PLACEMENT["separation"])
+                        self.assertEqual([p for p, (b, _) in cells.items() if b == "minecraft:jigsaw"], [center])
+                        self.assertIn(b"warchief:floor", b"".join(entities[center]))
+                        self.assertIn(b"minecraft:cobblestone", b"".join(entities[center]))
+                        for (x, y, z), (block, _) in site.cells.items():
+                            if (x, y, z) != (0, 0, 0):
+                                self.assertEqual(cells[x + site.radius, y, z + site.depth][0], block)
+                            self.assertGreaterEqual(y, 0)
+                            if block == "warchief:foundation":
+                                self.assertEqual(site.get(x, y + 1, z), "minecraft:air")
+                                self.assertEqual(site.get(x, y + 2, z), "minecraft:air")
+
     def test_clear_access_to_markers_and_both_gates(self):
         for build, counts in [(village, [3, 7, 13]), (outpost, [3, 6, 10]), (camp, [2, 4, 9])]:
             for size, count in enumerate(counts):
@@ -187,29 +207,43 @@ class LayoutTest(unittest.TestCase):
 
     def test_village_beds_doors_farms_and_workstations(self):
         for size, houses in enumerate([3, 5, 9]):
-            site = village(size)
-            self.assertEqual(len(site.doors), houses)
-            reachable = paths(site, (site.radius, 0), 0)
-            tally = Counter(block for block, _ in site.cells.values())
-            self.assertEqual(tally["minecraft:bell"], 1)
-            self.assertEqual(tally["minecraft:carrots"], 24)
-            self.assertEqual(tally["minecraft:water"], 1)
-            self.assertEqual(tally["minecraft:bed"], 4 * houses)
-            self.assertEqual(tally["minecraft:wooden_door"], 2 * houses)
-            jobs = {"composter", "lectern", "smithing_table", "blast_furnace", "fletching_table",
-                    "grindstone", "stonecutter_block", "smoker", "cartography_table"}
-            self.assertEqual(sum(tally["minecraft:" + job] for job in jobs), houses)
-            for (x, y, z), (block, states) in site.cells.items():
-                if block.removeprefix("minecraft:") in jobs:
-                    self.assertTrue(neighbors(x, z) & reachable)
-                if block == "minecraft:bed":
-                    self.assertIn((x, y, z), site.entities)
-                    self.assertTrue(neighbors(x, z) & reachable)
-                    if not dict(states)["head_piece_bit"]:
-                        dz = {0: 1, 2: -1}[dict(states)["direction"]]
-                        pair, bits = site.cells[x, y, z + dz]
-                        self.assertEqual(pair, block)
-                        self.assertTrue(dict(bits)["head_piece_bit"])
+            self.assertNotEqual(village(size).cells, village(size, 1).cells)
+            for variant in (0, 1):
+                with self.subTest(size=size, variant=variant):
+                    self.check_village(village(size, variant), houses, size)
+
+    def check_village(self, site, houses, size):
+        self.assertEqual(len(site.doors), houses)
+        reachable = paths(site, (site.radius, 0), 0)
+        tally = Counter(block for block, _ in site.cells.values())
+        self.assertEqual(tally["minecraft:bell"], 1)
+        self.assertTrue(set(site.doors) <= reachable)
+        self.assertEqual(tally["minecraft:carrots"], 5 * (size + 1))
+        self.assertEqual(tally["minecraft:farmland"], 20 * (size + 1))
+        self.assertEqual(tally["minecraft:water"], 1 + 5 * (size + 1))
+        self.assertEqual(tally["minecraft:bed"], 2 * [6, 10, 20][size])
+        self.assertIn((0, 0), reachable)
+        self.assertEqual(site.get(0, 0, 4), "minecraft:water")
+        self.assertEqual(site.get(0, 4, 4), "minecraft:oak_planks")
+        self.assertEqual(tally["warchief:foundation"], (3, 7, 13)[size])
+        self.assertEqual(tally["minecraft:brick_block"], 0)
+        self.assertEqual(tally["minecraft:wooden_door"], 2 * houses)
+        jobs = {"composter", "lectern", "smithing_table", "blast_furnace", "fletching_table",
+                "grindstone", "stonecutter_block", "smoker", "cartography_table"}
+        self.assertEqual(sum(tally["minecraft:" + job] for job in jobs), houses)
+        for (x, y, z), (block, states) in site.cells.items():
+            if block == "warchief:foundation":
+                self.assertIn((x, z), reachable)
+            if block.removeprefix("minecraft:") in jobs:
+                self.assertTrue(neighbors(x, z) & reachable)
+            if block == "minecraft:bed":
+                self.assertIn((x, y, z), site.entities)
+                self.assertTrue(neighbors(x, z) & reachable)
+                if not dict(states)["head_piece_bit"]:
+                    dz = {0: 1, 2: -1}[dict(states)["direction"]]
+                    pair, bits = site.cells[x, y, z + dz]
+                    self.assertEqual(pair, block)
+                    self.assertTrue(dict(bits)["head_piece_bit"])
 
     def test_tower_climb_captain_and_supply_chests(self):
         for size in range(3):

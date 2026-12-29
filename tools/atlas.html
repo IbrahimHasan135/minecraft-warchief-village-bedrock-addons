@@ -56,7 +56,7 @@ canvas{height:47vh}#info{font-size:14px}.bar{gap:6px}header{font-size:10px}butto
 <div id="stage"><canvas aria-label="Model isometrik struktur terpilih"></canvas></div>
 <p id="legend" hidden></p>
 <div class="bar"><code></code><button id="copy">Salin perintah</button></div>
-<p>Tampilan skematis dari denah generator. Tekstur, bentuk blok tipis, rotasi dan kontur tanah bisa berbeda di Bedrock. Jumlah penghuni menunjukkan titik awal. Coba perintah hanya di world uji kosong dengan cheats aktif.</p>
+<p>Tampilan skematis dari denah generator. Tekstur, bentuk blok tipis, rotasi dan kontur tanah bisa berbeda di Bedrock. Jumlah penghuni menunjukkan titik awal. Perintah desa memilih salah satu dari dua denah secara acak. Coba perintah hanya di world uji kosong dengan cheats aktif.</p>
 </article>
 </section>
 </main>
@@ -68,7 +68,8 @@ const sizes=["Kecil","Sedang","Besar"];
 const unit=["Villager","Pillager","Mercenary"];
 let current=0,angle=0,open=false;
 const colors={
-  grass_block:"8da65d",grass_path:"c5a363",dirt:"916943",coarse_dirt:"aa7952",farmland:"7e502f",
+  wheat:"eac959",potatoes:"8eb639",cobblestone_slab:"777e77",oak_fence:"a57d47",oak_stairs:"bd965c",
+  hay_block:"ddaa40",oak_leaves:"588345",grass_block:"8da65d",grass_path:"c5a363",dirt:"916943",coarse_dirt:"aa7952",farmland:"7e502f",
   cobblestone:"aaa799",cobbled_deepslate:"50535a",stone_bricks:"a9a69e",stone_brick_slab:"b2b2ae",
   gravel:"b2a798",oak_planks:"c59964",oak_log:"896342",oak_slab:"b58759",birch_planks:"e2c591",
   dark_oak_log:"473127",dark_oak_stairs:"5e3d2b",dark_oak_planks:"6c4b36",dark_oak_fence:"50382b",
@@ -98,7 +99,7 @@ function paint(){
   const span=site.width+site.depth;
   const tilt=open ? .63 : .42, rise=open ? .64 : 1.15;
   const u=Math.min((W-34)/span,(H-46)/(span*tilt+(height+1)*rise));
-  const ox=W/2,oy=H/2+u*(height-1)*rise/2;
+  const ox=W/2,oy=H/2+u*height*rise/2;
   const project=(x,y,z)=>[ox+(x-z)*u,oy+((x+z)*tilt-y*rise)*u];
   function face(points,color){
     ctx.beginPath();
@@ -126,7 +127,7 @@ function paint(){
   $("#legend").hidden=!$("#people").checked;
   if($("#people").checked){
     $("#legend").textContent=["F = Farmer · L = Librarian · V = Villager",
-      "P = Pillager · C = Captain di atas menara","M = Mercenary yang belum direkrut"][Math.floor(current/3)];
+      "P = Pillager · C = Captain di atas menara","M = Mercenary yang belum direkrut"][site.group];
     ctx.textAlign="center";ctx.textBaseline="middle";ctx.font="bold 11px monospace";
     const placed=[];
     for(const data of site.people){
@@ -146,22 +147,22 @@ function paint(){
 }
 function select(i){
   current=i;
-  const site=sites[i],group=Math.floor(i/3);
+  const site=sites[i],group=site.group;
   $("h1").textContent=site.title;
-  $("#category").textContent=categories[group]+" · "+sizes[i%3]+" · "+String(i+1).padStart(2,"0")+"/09";
-  const extra=[site.cells.filter(c=>site.palette[c[3]]==="bed").length/2+" kasur","termasuk 1 Captain",[1,2,5][i%3]+" tenda"][group];
+  $("#category").textContent=categories[group]+" · "+sizes[site.size]+" · "+String(i+1).padStart(2,"0")+"/"+sites.length;
+  const extra=[site.cells.filter(c=>site.palette[c[3]]==="bed").length/2+" kasur","termasuk 1 Captain",[1,2,5][site.size]+" tenda"][group];
   $("#info").textContent=site.width+" × "+site.depth+" blok  ·  "+site.people.length+" "+unit[group]+"  ·  "+extra;
-  $("code").textContent="/place structure warchief:"+site.name+" ~ ~-2 ~ true";
+  $("code").textContent="/place structure warchief:"+site.name+" ~ ~-1 ~ true";
   $("#select").value=i;
   $("#copy").textContent="Salin perintah";
   document.querySelectorAll("nav button").forEach((b,j)=>b.setAttribute("aria-pressed",String(i===j)));
   paint();
 }
 sites.forEach((s,i)=>{
-  s.title=s.name.split("_").map(w=>w[0].toUpperCase()+w.slice(1)).join(" ");
-  if(i%3===0){
+  s.title=s.label.split("_").map(w=>w[0].toUpperCase()+w.slice(1)).join(" ");
+  if(!i||sites[i-1].group!==s.group){
     const group=document.createElement("small");
-    group.textContent=categories[i/3];$("nav").append(group);
+    group.textContent=categories[s.group];$("nav").append(group);
   }
   const btn=document.createElement("button");
   const idx=document.createElement("span");

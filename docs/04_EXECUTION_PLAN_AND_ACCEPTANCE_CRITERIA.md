@@ -479,6 +479,7 @@ Scope:
 Checkpoint:
 - Developed villages can grow without manual feeding every Villager.
 - Developed villages can be attacked outside vanilla Bad Omen.
+- [QC 0.6.2](phase/PHASE_05_POPULATION_AND_RANDOM_ATTACKS.md) includes the 64-block bell search, capped extra Soldiers and randomized attacks at 2–3 times the previous wave sizes.
 
 Tests:
 - Create test village with beds, farms, Farmer, bell, and houses.
@@ -515,7 +516,7 @@ Scope:
 Checkpoint:
 - Custom structures are selected as the primary density solution.
 - Patrol frequency and size behavior are documented from actual Bedrock data.
-- Local QC build 0.6.1 packages the nine layouts, one-time population and the separate native patrol rule. [Research and QC](WORLDGEN_RESEARCH.md) records the offline results. In-game validation is pending.
+- QC 0.6.2 bundles the Phase 05 changes, nine structure IDs, twelve layouts, one-time population and native patrol tuning in one import. [Research and QC](WORLDGEN_RESEARCH.md) records offline results and open Bedrock checks.
 
 Tests:
 - Generate new test worlds.

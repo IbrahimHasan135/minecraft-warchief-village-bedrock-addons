@@ -31,17 +31,16 @@ Run from the repository root with Node.js 24 and Python 3.10+. The tests compile
 npm test
 npm run validate
 npm run package
-npm run package:phase6
 ```
 
-- [Phase 05 population and attacks](docs/phase/PHASE_05_POPULATION_AND_RANDOM_ATTACKS.md) uses `dist/Warchief_Village_0-5-0.mcaddon`. Activate both packs in a copy of the world. Attacks can kill villagers.
-- [Phase 06 worldgen research and QC](docs/WORLDGEN_RESEARCH.md) covers nine permanent layouts, the optional patrol rule and the A/B/C world comparison. Test on new terrain. Keep the old Scout Camp preview disabled.
-- For a clean import use `dist/Warchief_Village_Phase_06_0-6-1.mcaddon`. It includes the Phase 05 BP and RP and both optional packs. If Phase 05 is already installed, import only `dist/Warchief_Village_Worldgen_0-6-1.mcpack` and `dist/Warchief_Village_Patrols_0-6-1.mcpack`.
-- Open `dist/Warchief_Village_Phase_06_0-6-1.html` locally to inspect the generated layouts and copy placement commands. The schematic preview does not simulate Bedrock terrain or mobs.
+Import only `dist/Warchief_Village_Phase_06_0-6-2.mcaddon`. Activate Warchief Village BP and RP 0.6.2. Disable the old standalone Worldgen, Patrols and Scout Camp packs. The two phases share a single behavior pack and do not require Beta APIs. Test with cheats on a new normal Overworld or in a backed-up copy. Attacks can kill villagers.
+
+- [Phase 05 QC](docs/phase/PHASE_05_POPULATION_AND_RANDOM_ATTACKS.md) covers the 64-block bell search, defender replenishment and randomized waves.
+- [Phase 06 QC](docs/WORLDGEN_RESEARCH.md) covers natural generation, the nine structure IDs, twelve layouts and native patrols. Check natural terrain before using `/place` on an empty test site.
 
 ## Phase Docs
 
 - Phase 00: `docs/phase/Phase_00_Foundation_and_Versioning.md`
 - Phase 01: `docs/phase/Phase_01_Vanilla_Prototype_Units.md`
 
-TypeScript source lives in `src/`. The core compiles to `behavior_pack/scripts/` and the optional Worldgen module compiles separately to `build/phase06/`. Use `npm run package:phase6` to rebuild the imports and atlas.
+TypeScript in `src/` compiles to `behavior_pack/scripts/`. The packaging step also generates Jigsaw JSON and structure files directly in the BP archive. The older `npm run package:phase6` command is an alias for the same build.

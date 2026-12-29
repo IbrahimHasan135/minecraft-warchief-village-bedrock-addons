@@ -1,13 +1,14 @@
 {
   "format_version": 2,
   "header": {
-    "name": "Warchief Village RP",
-    "description": "Resource Pack for the Warchief Village Add-On",
+    "name": "Warchief Village RP 0.6.2",
+    "description": "Phase 06 QC • Soldier and Mercenary resources",
     "uuid": "992535e0-3a03-4caf-94bb-b8456b63cc52",
+    "pack_scope": "world",
     "version": [
       0,
-      5,
-      0
+      6,
+      2
     ],
     "min_engine_version": [
       1,
@@ -21,9 +22,15 @@
       "uuid": "084c9e9e-aa67-4d10-ae5a-d13d2e2dc446",
       "version": [
         0,
-        5,
-        0
+        6,
+        2
       ]
+    }
+  ],
+  "dependencies": [
+    {
+      "uuid": "d2cce88a-4698-4cde-97af-d967ad61e579",
+      "version": [0, 6, 2]
     }
   ],
   "metadata": {

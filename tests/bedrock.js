@@ -3,7 +3,14 @@ export const Difficulty = { Peaceful: "Peaceful" };
 export const GameMode = { Survival: "Survival", Adventure: "Adventure" };
 export const ScriptEventSource = { Entity: "Entity" };
 export const PlayerPermissionLevel = { Operator: 2 };
+export const EquipmentSlot = { Chest: "Chest", Mainhand: "Mainhand" };
+export const ItemComponentTypes = { Food: "minecraft:food" };
+export const EntityDamageCause = { entityAttack: "entityAttack" };
+export class ItemStack {
+  constructor(typeId, amount) { this.typeId = typeId; this.amount = amount; }
+}
 export const EntityComponentTypes = {
+  Equippable: "minecraft:equippable", Inventory: "minecraft:inventory",
   IsBaby: "minecraft:is_baby", Tameable: "minecraft:tameable", IsIllagerCaptain: "minecraft:is_illager_captain",
   SkinId: "minecraft:skin_id", Variant: "minecraft:variant"
 };

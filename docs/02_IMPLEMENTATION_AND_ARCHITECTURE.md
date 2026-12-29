@@ -788,7 +788,7 @@ SIEGE
 - multiple groups
 ```
 
-Final composition must be play-tested.
+In QC 0.6.2 the three playable tiers roll 4–6, 8–12 and 14–21 attackers. Check the [current conditions and defender targets](phase/PHASE_05_POPULATION_AND_RANDOM_ATTACKS.md) for the balance test.
 
 ---
 
@@ -853,7 +853,7 @@ If stable:
 - Prefer this.
 
 ### Option B — Custom structure generation
-The optional Worldgen BP generates three sizes per category. All nine original templates share a weighted Jigsaw structure set on a 12-chunk grid with 8 chunks of padding. Each has its own structure ID, pool and fixed layout. Individual floor markers populate loaded locations once. They use existing Villager events, vanilla Pillagers and the Phase 02 wild Mercenary without granting ownership. Cleared posts have no scripted respawn.
+The main BP generates three sizes per category. Nine IDs and twelve original templates share one weighted Jigsaw structure set with spacing 5 and separation 3. Each village size draws one of two layouts. A single connector at the centre of the walking surface anchors each template at Y=0. Individual floor markers populate loaded locations once. They use existing Villager events, vanilla Pillagers and the Phase 02 wild Mercenary without granting ownership. Cleared posts have no scripted respawn.
 
 Custom Village templates must include beds, workstations, safe paths, and verified Villager population behavior. A structure made only from blocks does not automatically become a functional vanilla Village.
 
@@ -864,7 +864,7 @@ Reserve scripted region/chunk placement for cases where A/B are insufficient. Ph
 
 ### Pillager Patrols
 
-The independent Patrols BP overrides `minecraft:pillager_patrol`. Delay values are 300–420, with a 20% chance and the original distance and environmental filters. Herd ranges are 2–5 on Easy, 2–8 on Normal and 3–10 on Hard. Confirm the actual frequency and group sizes in Bedrock before considering any extra scheduler.
+The main BP overrides `minecraft:pillager_patrol`. Delay values are 240–360, with a 25% chance and the original distance and environmental filters. Herd ranges are 2–3 on Easy, 2–4 on Normal and 3–5 on Hard. Confirm the actual frequency and group sizes in Bedrock before considering any extra scheduler.
 
 ---
 

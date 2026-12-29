@@ -2,23 +2,28 @@ import {
   Difficulty, GameMode, Player, PlayerPermissionLevel, ScriptEventSource, system, world,
   type Vector3
 } from "@minecraft/server";
-import { attackBlocked, distanceXZ, finish, rules, threat, type Village } from "./policy.js";
-import { inspectVillage, nearestBell, raidWarning, spawnPositions } from "./village.js";
+import { attackBlocked, distanceXZ, finish, guardTarget, rollWave, rules, threat, type Village } from "./policy.js";
+import { inspectVillage, nearestBell, raidWarning, reinforce, spawnPositions } from "./village.js";
 
 const STORAGE = "warchief:p05_villages";
+// Up to 21 entity IDs per record. Keep each page below the dynamic property string limit.
+const PAGE = 24;
+const pageKey = (offset: number) => offset === 0 ? STORAGE : `${STORAGE}_${offset / PAGE}`;
 let villages: Village[] | undefined;
 
 function records(): Village[] {
   if (!villages) {
-    const data = world.getDynamicProperty(STORAGE);
     villages = [];
-    if (typeof data === "string") {
+    for (let offset = 0; offset < rules.maxRecords; offset += PAGE) {
+      const data = world.getDynamicProperty(pageKey(offset));
+      if (typeof data !== "string") break;
       try {
         const list = JSON.parse(data);
         if (!Array.isArray(list) || !list.every(v => v?.bell && Number.isFinite(v.until))) {
           throw new Error("Invalid village list");
         }
-        villages = list;
+        villages.push(...list);
+        if (list.length !== PAGE) break; // Also reads the single long list from 0.5.0.
       } catch (error) {
         console.warn(`[Warchief] Data desa tidak valid. Jadwal akan dimulai ulang. ${String(error)}`);
       }
@@ -28,7 +33,10 @@ function records(): Village[] {
 }
 
 function save(): void {
-  world.setDynamicProperty(STORAGE, JSON.stringify(records()));
+  const list = records();
+  for (let offset = 0; offset < list.length; offset += PAGE) {
+    world.setDynamicProperty(pageKey(offset), JSON.stringify(list.slice(offset, offset + PAGE)));
+  }
 }
 
 function updateAttacks(now: number, killed?: string): void {
@@ -55,7 +63,9 @@ function remember(bell: Vector3, now: number): Village | undefined {
     if (expired < 0) return;
     list.splice(expired, 1);
   }
-  const village: Village = { bell: { ...bell }, state: "peace", until: now + rules.firstPeace };
+  const village: Village = {
+    bell: { ...bell }, state: "peace", until: now + rules.firstPeace, nextGuard: now + rules.guardInterval
+  };
   list.push(village);
   save();
   return village;
@@ -64,6 +74,11 @@ function remember(bell: Vector3, now: number): Village | undefined {
 function processVillage(player: Player, action: "auto" | "status" | "attack"): string {
   const dimension = player.dimension;
   if (dimension.id !== "minecraft:overworld") return "Hanya di Overworld.";
+  const auto = action === "auto";
+  if (auto && !dimension.getEntities({
+    location: player.location, maxDistance: rules.populationRadius + rules.bellRadius + 4,
+    families: ["villager"], closest: 1
+  }).length) return "";
   const bell = nearestBell(player);
   if (!bell) return `Bell tidak ditemukan dalam ${rules.bellRadius} blok (vertikal ±${rules.verticalRange}).`;
   const now = world.getAbsoluteTime();
@@ -71,19 +86,31 @@ function processVillage(player: Player, action: "auto" | "status" | "attack"): s
   const nearby = records().filter(v => distanceXZ(v.bell, bell) <= rules.sharedRadius);
   // Nearby bells share a window even across chunk boundaries and different players.
   let village = nearby.find(v => attackBlocked(v, now, manual)) ?? nearby[0];
-  if (action === "auto" && village && attackBlocked(village, now, false)) return "";
+  const central = distanceXZ(player.location, bell) <= rules.guardActivation;
+  if (auto && village && attackBlocked(village, now, false) &&
+      (!central || village.state === "active" || (village.nextGuard ?? 0) > now)) return "";
 
-  const { census, hasBed, adults, villagers } = inspectVillage(dimension, bell);
-  const wave = threat(census);
+  const { census, hasBed, adults, villagers, free } = inspectVillage(dimension, bell);
+  const tier = threat(census);
+  const target = guardTarget(census.villagers);
   const eligible = hasBed && census.villagers >= rules.minVillagers && census.adults >= rules.minAdults;
   const allowed = world.getDifficulty() !== Difficulty.Peaceful && world.gameRules.doMobSpawning;
   if (action === "status") {
     const remaining = village ? Math.max(0, Math.ceil((village.until - now) / 20)) : 0;
+    const danger = raidWarning(dimension, bell);
+    const mode = player.getGameMode();
+    const guard = !eligible || !allowed ? "syarat desa belum terpenuhi" :
+      mode !== GameMode.Survival && mode !== GameMode.Adventure ? "perlu Survival/Adventure" :
+      !central ? `dekati bell (≤${rules.guardActivation} blok)` :
+      census.soldiers + free >= target ? "target tercapai" :
+      danger || village?.state === "active" || (village?.state === "raid" && remaining > 0) ?
+        "menunggu aman" : "menunggu cek lokasi";
     return [
       `Bell ${bell.x} ${bell.y} ${bell.z} | bed=${hasBed} | mobGriefing=${world.gameRules.mobGriefing}`,
       `Villager=${census.villagers} (dewasa=${census.adults}) | Soldier=${census.soldiers} | Expert/Master=${census.experts}`,
-      `Threat=${wave.score} | ${wave.name} | Pillager=${wave.pillagers} Vindicator=${wave.vindicators}`,
-      `Desa siap=${eligible} | spawn aktif=${allowed} | Omen/musuh=${raidWarning(dimension, bell)}`,
+      `Threat=${tier.score} | ${tier.name} | Musuh=${tier.min}–${tier.max}`,
+      `Radius=${rules.populationRadius} | Soldier bebas=${free} | Total/target=${census.soldiers + free}/${target} | Jarak bell=${Math.round(distanceXZ(player.location, bell))}`,
+      `Desa siap=${eligible} | spawn aktif=${allowed} | Omen/musuh=${danger} | Penjaga=${guard}`,
       `${village?.state ?? "belum terjadwal"} ${remaining}s | ID tersisa=${village?.attackers?.length ?? 0}`
     ].join("\n");
   }
@@ -94,6 +121,17 @@ function processVillage(player: Player, action: "auto" | "status" | "attack"): s
     if (!created) return "Semua slot desa masih aktif.";
     village = created;
   }
+  if (auto && central && village.state !== "active" && (village.nextGuard ?? 0) <= now) {
+    // Reserve the cooldown before spawning so another player, reload or failed spawn cannot repeat it.
+    if (free + census.soldiers < target && !(village.state === "raid" && village.until > now) &&
+        !raidWarning(dimension, bell)) {
+      village.nextGuard = now + rules.guardInterval;
+      save();
+      reinforce(dimension, bell);
+    } else {
+      village.nextGuard = now + 3 * rules.guardInterval;
+    }
+  }
   if (attackBlocked(village, now, manual)) return `Tertunda (${village.state}).`;
   if (raidWarning(dimension, bell)) {
     village.state = "raid";
@@ -103,14 +141,15 @@ function processVillage(player: Player, action: "auto" | "status" | "attack"): s
   }
   village.state = "retry";
   village.until = now + rules.checkInterval;
-  if (!manual && Math.random() >= wave.chance) {
+  if (!manual && Math.random() >= tier.chance) {
     save();
     return "";
   }
+  const wave = rollWave(tier);
   const positions = spawnPositions(dimension, bell, villagers, adults, wave);
-  if (positions.length < wave.pillagers + wave.vindicators) {
+  if (positions.length < tier.min) {
     save();
-    return `Lokasi aman kurang (${positions.length}/${wave.pillagers + wave.vindicators}).`;
+    return `Lokasi aman kurang (${positions.length}/${tier.min}).`;
   }
 
   const ids: string[] = [];
@@ -133,7 +172,7 @@ function processVillage(player: Player, action: "auto" | "status" | "attack"): s
   village.attackers = ids;
   save();
   for (const defender of dimension.getPlayers({ location: bell, maxDistance: rules.sharedRadius })) {
-    defender.sendMessage(`[Warchief] ${wave.name}! ${ids.length} musuh menyerang desa.`);
+    defender.sendMessage(`[Warchief] ${tier.name}! ${ids.length} musuh menyerang desa.`);
   }
   return `Spawn ${ids.length}/${positions.length}.`;
 }

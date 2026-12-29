@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from tools.structure_nbt import BYTE, encode, tag, value
 
+ANCHOR = "warchief:floor"
 LOOT = "loot_tables/chests/ih_warchief/stores.json"
 FACING = "minecraft:cardinal_direction"
 
@@ -20,13 +21,12 @@ class Site:
             for z in range(-self.depth, self.depth + 1):
                 if abs(x) + abs(z) > radius + self.depth - 3:
                     continue
-                self.put(x, -1, z, "dirt")
                 self.put(x, 0, z, "grass_block")
                 for y in range(1, 4):
                     self.put(x, y, z, "air")
 
     def put(self, x, y, z, name, **states):
-        if abs(x) > self.radius or abs(z) > self.depth or y < -1:
+        if abs(x) > self.radius or abs(z) > self.depth or y < 0:
             raise ValueError((x, y, z, name))
         if ":" not in name:
             name = "minecraft:" + name
@@ -71,61 +71,75 @@ class Site:
 
     def binary(self) -> bytes:
         r = self.radius
-        height = max(y for x, y, z in self.cells) + 2
+        height = max(y for x, y, z in self.cells) + 1
 
         def translate(mapping):
-            return {(x + r, y + 1, z + self.depth): data for (x, y, z), data in mapping.items()}
+            return {(x + r, y, z + self.depth): data for (x, y, z), data in mapping.items()}
 
-        return encode([2 * r + 1, height, 2 * self.depth + 1], translate(self.cells), translate(self.entities))
+        cells, entities = translate(self.cells), translate(self.entities)
+        # The named connector is flush with the walking floor, regardless of roof,
+        # stockade or tower height. It has no children and resolves to ordinary stone.
+        center = (r, 0, self.depth)
+        if center in entities or cells[center][0] in ("warchief:foundation", "minecraft:air"):
+            raise ValueError("The floor origin must be clear of markers and block entities")
+        cells[center] = ("minecraft:jigsaw", (("facing_direction", 1), ("rotation", 0)))
+        entities[center] = [
+            value("id", "JigsawBlock"), value("name", ANCHOR),
+            value("target", "minecraft:empty"), value("target_pool", "minecraft:empty"), value("joint", "rollable"),
+            value("final_state", "minecraft:cobblestone"),
+            value("selection_priority", 0), value("placement_priority", 0),
+        ]
+        return encode([2 * r + 1, height, 2 * self.depth + 1], cells, entities)
 
 
-def cottage(site, x, z, sign, kind, style):
-    """Door faces the street to the north (-1) or south (+1)."""
+def cottage(site, x, z, sign, kind, style, family=False):
+    """Small timber homes. The front always opens towards the nearest lane."""
     put, fill = site.put, site.fill
-    roof, wall, beam = [
-        ("spruce", "oak_planks", "oak_log"),
-        ("dark_oak", "white_terracotta", "spruce_log"),
-        ("brick", "birch_planks", "stripped_oak_log"),
-    ][style % 3]
-    fill(x - 3, -1, z - 3, x + 3, 0, z + 3, "cobblestone")
-    fill(x - 2, 0, z - 2, x + 2, 0, z + 2, "oak_planks")
-    fill(x - 2, 1, z - 2, x + 2, 6, z + 2, "air")
-    for side in (-3, 3):
-        fill(x + side, 1, z - 3, x + side, 3, z + 3, wall)
-        fill(x - 3, 1, z + side, x + 3, 3, z + side, wall)
-        for end in (-3, 3):
-            fill(x + side, 1, z + end, x + side, 4, z + end, beam, pillar_axis="y")
-        fill(x + side, 2, z - 1, x + side, 2, z + 1, "glass_pane")
-        for dx in (-2, 2):
-            put(x + dx, 2, z + side, "glass_pane")
-        for dy in range(3):
-            fill(x - 2 + dy, 4 + dy, z + side, x + 2 - dy, 4 + dy, z + side, wall)
-        put(x, 5, z + side, "glass_pane")
-    # Pitched roofs, overhanging eaves and a capped ridge.
-    for dx in range(-4, 5):
-        y = 7 - abs(dx)
-        if not dx:
-            fill(x, y, z - 4, x, y, z + 4, roof + "_planks" if roof != "brick" else "brick_block")
-        else:
-            fill(x + dx, y, z - 4, x + dx, y, z + 4, roof + "_stairs",
-                 upside_down_bit=False, weirdo_direction=0 if dx < 0 else 1)
-    # The exposed rafters carry a hanging lamp.
-    fill(x, 4, z - 3, x, 4, z + 3, beam, pillar_axis="z")
+    hx, hz = (3, 3) if family else [(2, 2), (2, 3), (3, 2), (2, 2)][style % 4]
+    roof = "spruce" if style % 3 == 1 else "oak"
+    wall = "spruce_planks" if style % 4 == 2 else "oak_planks"
+    fill(x - hx, 0, z - hz, x + hx, 0, z + hz, "cobblestone")
+    fill(x - hx + 1, 0, z - hz + 1, x + hx - 1, 0, z + hz - 1, "oak_planks")
+    for side in (-1, 1):
+        for y in (1, 2, 3):
+            material = "cobblestone" if y == 1 and style % 3 != 2 else wall
+            fill(x + side * hx, y, z - hz, x + side * hx, y, z + hz, material)
+            fill(x - hx, y, z + side * hz, x + hx, y, z + side * hz, material)
+        put(x + side * hx, 2, z, "glass_pane")
+        for end in (-1, 1):
+            fill(x + side * hx, 1, z + end * hz, x + side * hx, 3, z + end * hz, "oak_log", pillar_axis="y")
+            if hx == 3:
+                put(x + side * 2, 2, z + end * hz, "glass_pane")
+    put(x, 2, z - sign * hz, "glass_pane")
+
+    # Alternate the gables and keep eaves one block beyond the walls.
+    across = hx > hz or (hx == hz and style % 2 == 1)
+    slope, length = (hz, hx) if across else (hx, hz)
+    for d in range(-slope - 1, slope + 2):
+        top = 4 + slope - abs(d)
+        for run in range(-length - 1, length + 2):
+            xx, zz = (x + run, z + d) if across else (x + d, z + run)
+            if abs(run) == length and top > 4:
+                fill(xx, 4, zz, xx, top - 1, zz, wall)
+            if d == 0:
+                put(xx, top, zz, roof + "_planks")
+            else:
+                put(xx, top, zz, roof + "_stairs", upside_down_bit=False,
+                    weirdo_direction=(2 if across else 0) + int(d > 0))
+    if across:
+        fill(x - hx, 4, z, x + hx, 4, z, "oak_log", pillar_axis="x")
+    else:
+        fill(x, 4, z - hz, x, 4, z + hz, "oak_log", pillar_axis="z")
     put(x, 3, z, "lantern", hanging=True)
-    door = z + sign * 3
+    door = z + sign * hz
     site.doors.append((x, door))
     for upper in (False, True):
         put(x, 1 + int(upper), door, "wooden_door", open_bit=False, door_hinge_bit=False,
             upper_block_bit=upper, **{FACING: "south" if sign > 0 else "north"})
-    for dx in (-2, 2):
-        site.bed(x + dx, z - sign, -sign, (11, 14, 4)[style % 3])
-    if kind == "lectern":
-        # Keep the side of both pillows clear for sleep and wake-up pathfinding.
-        fill(x, 1, z - 2 * sign, x, 3, z - 2 * sign, "bookshelf")
-        fill(x - 1, 1, z - 3 * sign, x + 1, 2, z - 3 * sign, "bookshelf")
-    elif kind in ("blast_furnace", "smoker"):
-        fill(x + 2, 1, z - 3 * sign, x + 2, 7, z - 3 * sign, "brick_block")
-        put(x + 2, 8, z - 3 * sign, "stone_brick_slab", **{"minecraft:vertical_half": "bottom"})
+    for side in (-1, 1):
+        site.bed(x + side * (hx - 1), z - sign * (hz - 2), -sign, (11, 14, 4)[style % 3])
+    if family:
+        site.bed(x - 2, z + sign * 2, -sign, 14)
     states = {}
     if kind in ("lectern", "smoker", "blast_furnace", "stonecutter_block"):
         states[FACING] = "south" if sign > 0 else "north"
@@ -135,68 +149,140 @@ def cottage(site, x, z, sign, kind, style):
         states["composter_fill_level"] = 0
     if kind == "grindstone":
         states.update(attachment="standing", direction=0 if sign > 0 else 2)
-    put(x + 2, 1, z + 2 * sign, kind, **states)
-    put(x - 2, 1, z + 2 * sign, "crafting_table")
+    put(x + hx - 1, 1, z + sign * (hz - 1), kind, **states)
     site.marker(x, z, {"composter": "farmer", "lectern": "librarian"}.get(kind, "resident"))
 
 
-def allotment(site, x, z):
+def allotment(site, x, z, crop):
+    # Log border and a covered irrigation channel, with a second crop in the far row.
     site.fill(x - 3, 0, z - 3, x + 3, 0, z + 3, "oak_log", pillar_axis="y")
     for dx in range(-2, 3):
         for dz in range(-2, 3):
-            if dx == dz == 0:
-                site.put(x, 0, z, "water", liquid_depth=0)
-                site.put(x, 1, z, "oak_slab", **{"minecraft:vertical_half": "bottom"})
+            if dx == 0:
+                site.put(x, 0, z + dz, "water", liquid_depth=0)
+                if dz == 0:
+                    site.put(x, 1, z, "oak_slab", **{"minecraft:vertical_half": "bottom"})
             else:
                 site.put(x + dx, 0, z + dz, "farmland", moisturized_amount=7)
-                site.put(x + dx, 1, z + dz, "carrots", growth=7 - abs(dx + dz) % 3)
-    for dx, dz in [(-3, 3), (3, -3)]:
-        site.lamp(x + dx, z + dz)
+                site.put(x + dx, 1, z + dz, "carrots" if dx == 2 else crop, growth=7 - abs(dx + dz) % 3)
 
 
-def village(size):
-    # Two staggered streets meet at the bell. One plot is always a working farm.
-    columns = ([-5, 5], [-10, 0, 10], [-20, -10, 0, 10, 20])[size]
-    r = columns[-1] + 6
-    site = Site(r, 12)
+def well(site, z):
+    site.fill(-1, 0, z - 1, 1, 0, z + 1, "cobblestone")
+    site.fill(-1, 1, z - 1, 1, 1, z + 1, "cobblestone_slab", **{"minecraft:vertical_half": "bottom"})
+    site.put(0, 0, z, "water", liquid_depth=0)
+    site.put(0, 1, z, "air")
+    for dx in (-1, 1):
+        for dz in (-1, 1):
+            site.fill(dx, 1, z + dz, dx, 3, z + dz, "oak_fence")
+    site.fill(-2, 4, z - 2, 2, 4, z + 2, "oak_slab", **{"minecraft:vertical_half": "bottom"})
+    site.put(0, 4, z, "oak_planks")
+    site.put(0, 3, z, "lantern", hanging=True)
+
+
+def oak(site, x, z):
+    for dx in range(-2, 3):
+        for dz in range(-2, 3):
+            edge = abs(dx) + abs(dz)
+            for y in (3, 4, 5, 6):
+                if edge <= (3, 3, 2, 1)[y - 3]:
+                    if site.get(x + dx, y, z + dz) not in (None, "minecraft:air"):
+                        raise ValueError("Tree overlaps another village building")
+                    site.put(x + dx, y, z + dz, "oak_leaves", persistent_bit=True, update_bit=False)
+    site.fill(x, 1, z, x, 4, z, "oak_log", pillar_axis="y")
+
+
+def village(size, variant=0):
+    # Uneven setbacks, a meandering street, and separate footpaths to the plots.
+    # Coordinates are lot centres. Garden lanes enter from the main road or a side road.
+    r, depth = [(15, 14), (19, 17), (23, 22)][size]
+    site = Site(r, depth)
     jobs = ["composter", "lectern", "smithing_table", "blast_furnace", "fletching_table",
             "grindstone", "stonecutter_block", "smoker", "cartography_table"]
+    houses, fields = [
+        [
+            ([(-8, -7), (6, -9), (9, 7)], [(-8, 7)]),
+            ([(-8, 9), (8, -7), (-6, -8)], [(7, 8)]),
+        ], [
+            ([(-13, -8), (0, -11), (12, -7), (13, 10), (-13, 8)], [(-5, 10), (5, 12)]),
+            ([(12, 7), (-12, 11), (-11, -7), (2, -11), (13, -10)], [(-4, 9), (5, 11)]),
+        ], [
+            ([(-16, -7), (-3, -14), (13, -8), (-17, 7), (-6, 11), (6, 10),
+              (17, 7), (-17, 17), (17, 17)], [(-12, -17), (9, -17), (0, 18)]),
+            ([(16, -7), (3, -14), (-13, -8), (17, 7), (6, 10), (-6, 11),
+              (-17, 7), (17, 17), (-17, 17)], [(14, -17), (-8, -17), (0, 18)]),
+        ],
+    ][size][variant]
+
+    def lane(x, z):
+        site.put(x, 0, z, "gravel" if (x + 3 * z + variant) % 11 == 0 else "grass_path")
+
     for x in range(-r, r + 1):
-        for z in range(-1, 2):
-            site.put(x, 0, z, "gravel" if (x + 3 * z) % 7 == 0 else "grass_path")
-    for x in columns:
-        site.fill(x - 1, 0, -3, x + 1, 0, 3, "grass_path")
-    i = 0
-    for side in (-1, 1):
-        for x in columns:
-            z = side * 6
-            if side == 1 and x == columns[0]:
-                allotment(site, x, z)
-                continue
-            cottage(site, x, z, -side, jobs[i], i + size)
-            # Herb beds under the windows and a waiting area outside the door.
-            for dx in (-2, 2):
-                site.put(x + dx, 1, 2 * side, "poppy" if i % 2 else "dandelion")
-            i += 1
-    site.fill(-2, 0, -1, 2, 0, 1, "stone_bricks")
-    site.put(0, 1, 0, "bell", attachment="standing", direction=0, toggle_bit=False)
-    site.entities[0, 1, 0] = [value("id", "Bell")]
+        bend = (1 if x < 0 else -1) if 4 < abs(x) < r - 2 else 0
+        for dz in (-1, 0, 1):
+            lane(x, dz + bend * (1 if not variant else -1))
+    for x, z in houses + fields:
+        # Route the rear lots around the sides of the front cottages.
+        rear = size == 2 and abs(z) >= 17 and x != 0
+        junction = (12 if x > 0 else -12) if rear and z > 0 else x
+        if rear and z < 0:
+            junction = 8 if x > 0 else -8
+        if rear and z > 0:
+            # Finish the path at the doorstep even on shallow houses.
+            lane(x, z - 3)
+        if x == 0 and z > 0:
+            junction = -2
+            lane(-1, z - 4)
+            lane(0, z - 4)
+        side = 1 if z > 0 else -1
+        stop = z - side * 4 if rear or (x == 0 and z > 0) else z
+        for step in range(0, stop + side, side):
+            lane(junction, step)
+            if not rear and x != 0 and (abs(step) + x) % 4:
+                lane(junction + 1, step)
+        if rear:
+            for step in range(min(x, junction), max(x, junction) + 1):
+                lane(step, stop)
+    site.fill(-2, 0, -1, 2, 0, 1, "cobblestone")
+    site.put(0, 1, -1, "bell", attachment="standing", direction=0, toggle_bit=False)
+    site.entities[0, 1, -1] = [value("id", "Bell")]
+    well(site, 4)
+    for i, (x, z) in enumerate(fields):
+        allotment(site, x, z, ("wheat", "potatoes", "wheat")[i])
+        # A small stack beside the field, off the central lane.
+        if i and size == 1:
+            continue
+        dx = 1 if x > 0 else -1
+        for xx, y in [(x + 4 * dx, 1), (x + 5 * dx, 1), (x + 4 * dx, 2)]:
+            if site.get(xx, 0, z - 2) == "minecraft:grass_block":
+                site.put(xx, y, z - 2, "hay_block", deprecated=0, pillar_axis="y")
+    for i, (x, z) in enumerate(houses):
+        sign = -1 if z > 0 else 1
+        cottage(site, x, z, sign, jobs[i], i + 2 * variant, family=size == 2 and i in (1, 4))
+        front = site.doors[-1][1] + sign
+        for dx in (-2, 2):
+            if site.get(x + dx, 0, front) == "minecraft:grass_block":
+                site.put(x + dx, 1, front, "poppy" if i % 2 else "dandelion")
     for end in (-1, 1):
         site.lamp(end * (r - 1), -2)
         if size:
             site.marker(end * (r - 3), 0, "resident")
         if size == 2:
             site.marker(end * 6, 0, "resident")
-            site.fill(end * (r - 1), 1, 2, end * (r - 1), 4, 2, "stone_bricks")
-            site.fill(end * (r - 1), 4, -2, end * (r - 1), 4, 2, "spruce_log", pillar_axis="z")
-            site.flag(end * (r - 1), 5, 0, "blue_wool", "white_wool", -end)
+    trees = [
+        [(0, -9)],
+        [(-6, -13), (-17, -13)] if variant else [(-6, -13), (7, -13)],
+        [(-20, -15), (20, -15), (-9, 18), (9, 18)],
+    ][size]
+    for x, z in trees:
+        oak(site, x, z)
     return site
 
 
 def tower(site, x, z, deck):
     # A stone footing, dark timber frame, pale infill and a projecting gallery.
     put, fill = site.put, site.fill
-    fill(x - 3, -1, z - 3, x + 3, 0, z + 3, "cobblestone")
+    fill(x - 3, 0, z - 3, x + 3, 0, z + 3, "cobblestone")
     fill(x - 2, 1, z - 2, x + 2, deck + 4, z + 2, "air")
     fill(x - 4, deck + 1, z - 4, x + 4, deck + 3, z + 4, "air")
     for side in (-3, 3):
