@@ -9,7 +9,7 @@ Ada dua gejala yang terlihat seperti satu masalah, tetapi jalurnya berbeda.
 
 Kesimpulan awal dari source code 0.6.2 adalah sebagai berikut.
 
-- Phase 6 tidak memiliki marker atau fungsi yang membuat Iron Golem.
+- Phase 6 sekarang memiliki satu marker `soldier` permanen pada setiap template village.
 - Iron Golem tambahan dibuat oleh loop Phase 5, bukan oleh worldgen Phase 6.
 - `/place structure` dan worldgen alami menggunakan jalur engine yang berbeda.
 - Berhasil memakai `/place` membuktikan template dapat dibaca. Itu belum membuktikan struktur sudah terdaftar di `structure_set` atau akan dipilih ketika chunk baru dibuat.
@@ -26,11 +26,12 @@ File `src/phase06/main.ts` hanya memiliki role berikut.
 | `resident` | `minecraft:villager_v2` | `minecraft:become_unskilled` |
 | `farmer` | `minecraft:villager_v2` | `minecraft:become_farmer` |
 | `librarian` | `minecraft:villager_v2` | `minecraft:become_librarian` |
+| `soldier` | `minecraft:iron_golem` | `minecraft:from_village` |
 | `guard` | `minecraft:pillager` | `minecraft:entity_spawned` |
 | `captain` | `minecraft:pillager` | `minecraft:spawn_as_illager_captain` |
 | `mercenary` | `minecraft:wolf` | `minecraft:spawn_wild_adult` |
 
-Tidak ada role `iron_golem`, `soldier` atau `village_guard` di file tersebut. Jadi `/place structure warchief:village` hanya dapat memproses marker Villager. Ia tidak dirancang untuk langsung menghasilkan Villager Soldier.
+Template village sekarang memiliki satu marker `soldier`, sehingga `/place structure warchief:village` maupun Feature Rule natural generation dapat langsung membuat satu Villager Soldier permanen. Reinforcement Phase 5 tetap merupakan sistem tambahan yang terpisah.
 
 ### Jalur Iron Golem ada di Phase 5
 
@@ -315,7 +316,7 @@ Untuk tes auto guard, player harus Survival atau Adventure dan berada dalam 40 b
 
 ## 6. Kesimpulan teknis
 
-Jawaban untuk pertanyaan Iron Golem adalah **bisa dibuat melalui `/place` village, tetapi bukan otomatis karena Phase 6**. Agar Soldier muncul dengan arsitektur sekarang, village harus menghasilkan minimal lima Villager, player harus berada dalam kondisi loop Phase 5, dan harus tersedia lokasi spawn yang lolos filter `surface()`.
+Jawaban untuk pertanyaan Iron Golem sekarang adalah **village memiliki satu Soldier permanen melalui marker Phase 6**. Phase 5 masih dapat menambah penjaga berdasarkan census dan kondisi desa. Iron Golem juga sudah diturunkan ke 24 HP dan damage 2 agar tidak terlalu kuat.
 
 Jawaban untuk `/locate` adalah **belum ada bukti bahwa masalahnya berasal dari koordinat atau jarak saja**. Karena `/place` dapat membaca struktur, pemeriksaan berikutnya harus fokus pada experiment Data-Driven Jigsaw Structures, aktivasi BP ketika world dibuat, autocomplete identifier dan Content Log runtime. Setelah itu baru filter biome, placement dan metadata Jigsaw dapat dinilai.
 

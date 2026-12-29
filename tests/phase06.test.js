@@ -67,7 +67,8 @@ beforeEach(() => {
 
 for (const [key, type, event] of [
   ["resident", "villager_v2", "become_unskilled"], ["farmer", "villager_v2", "become_farmer"],
-  ["librarian", "villager_v2", "become_librarian"], ["guard", "pillager", "entity_spawned"],
+  ["librarian", "villager_v2", "become_librarian"], ["soldier", "iron_golem", "from_village"],
+  ["guard", "pillager", "entity_spawned"],
   ["captain", "pillager", "spawn_as_illager_captain"], ["mercenary", "wolf", "spawn_wild_adult"]
 ]) {
   test("06 one persistent " + key + " per generated marker, even on a second tick", () => {

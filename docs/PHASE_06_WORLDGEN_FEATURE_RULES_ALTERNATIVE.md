@@ -187,9 +187,9 @@ ditelusuri. `scatter_chance` adalah peluang per percobaan chunk, bukan jarak
 pasti. Nilai awal pilot yang masuk akal:
 
 ```text
-hamlet 1/48, village 1/96, town 1/192 chunk
-watchpost 1/64, outpost 1/128, fortified_outpost 1/256 chunk
-road_camp 1/48, mercenary_camp 1/96, stronghold 1/192 chunk
+hamlet 1/7, village 1/11, town 1/13 chunk
+watchpost 1/3, outpost 1/4, fortified_outpost 1/6 chunk
+road_camp 1/17, mercenary_camp 1/19, stronghold 1/23 chunk
 ```
 
 Angka ini bukan final. Town selebar 47 blok dan stronghold selebar 31 blok tidak
@@ -335,9 +335,9 @@ menjalankan placement:
 
 | Kategori | Ukuran kecil | Ukuran sedang | Ukuran besar |
 |---|---:|---:|---:|
-| Pillager | 1/2 chunk | 1/3 chunk | 1/4 chunk |
-| Village | 1/3 chunk | 1/4 chunk | 1/6 chunk |
-| Mercenary | 1/6 chunk | 1/8 chunk | 1/12 chunk |
+| Pillager | 1/3 chunk | 1/4 chunk | 1/6 chunk |
+| Village | 1/7 chunk | 1/11 chunk | 1/13 chunk |
+| Mercenary | 1/17 chunk | 1/19 chunk | 1/23 chunk |
 
 Ini adalah mode diagnosis, bukan balance final. Jika mode ini tetap tidak
 menghasilkan satu bangunan pun di world baru, masalahnya bukan lagi jarak atau

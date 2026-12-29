@@ -1,14 +1,14 @@
 {
   "format_version": 2,
   "header": {
-    "name": "Warchief Village RP 0.6.2",
+    "name": "Warchief Village RP 0.6.3",
     "description": "Phase 06 QC • Soldier and Mercenary resources",
     "uuid": "992535e0-3a03-4caf-94bb-b8456b63cc52",
     "pack_scope": "world",
     "version": [
       0,
       6,
-      2
+      3
     ],
     "min_engine_version": [
       1,
@@ -23,14 +23,14 @@
       "version": [
         0,
         6,
-        2
+        3
       ]
     }
   ],
   "dependencies": [
     {
       "uuid": "d2cce88a-4698-4cde-97af-d967ad61e579",
-      "version": [0, 6, 2]
+      "version": [0, 6, 3]
     }
   ],
   "metadata": {

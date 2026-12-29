@@ -7,6 +7,7 @@ const roles = {
     resident: ["minecraft:villager_v2", "minecraft:become_unskilled"],
     farmer: ["minecraft:villager_v2", "minecraft:become_farmer"],
     librarian: ["minecraft:villager_v2", "minecraft:become_librarian"],
+    soldier: ["minecraft:iron_golem", "minecraft:from_village"],
     guard: ["minecraft:pillager", "minecraft:entity_spawned"],
     captain: ["minecraft:pillager", "minecraft:spawn_as_illager_captain"],
     mercenary: ["minecraft:wolf", "minecraft:spawn_wild_adult"]

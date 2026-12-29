@@ -94,10 +94,10 @@ class PackTest(unittest.TestCase):
     def test_feature_rules_have_independent_rates_and_templates(self):
         names = [name for build, names, _ in packs.PROFILES for name in names]
         expected = {
-            "hamlet": (1, 3), "village": (1, 4), "town": (1, 6),
-            "watchpost": (1, 2), "outpost": (1, 3),
-            "fortified_outpost": (1, 4), "road_camp": (1, 6),
-            "mercenary_camp": (1, 8), "mercenary_stronghold": (1, 12),
+            "hamlet": (1, 7), "village": (1, 11), "town": (1, 13),
+            "watchpost": (1, 3), "outpost": (1, 4),
+            "fortified_outpost": (1, 6), "road_camp": (1, 17),
+            "mercenary_camp": (1, 19), "mercenary_stronghold": (1, 23),
         }
         for name in names:
             rule = json.loads(self.generated[f"feature_rules/{name}_rule.json"])["minecraft:feature_rules"]
@@ -131,14 +131,14 @@ class PackTest(unittest.TestCase):
             profiles, _ = json.JSONDecoder().raw_decode(html.split("const sites=", 1)[1])
             self.assertEqual([site["name"] for site in profiles], [
                 name for build, names, _ in packs.PROFILES for name in names for _ in range(2 if build == village else 1)])
-            self.assertEqual([len(site["people"]) for site in profiles], [3, 3, 7, 7, 13, 13, 3, 6, 10, 2, 4, 9])
+            self.assertEqual([len(site["people"]) for site in profiles], [4, 4, 8, 8, 14, 14, 3, 6, 10, 2, 4, 9])
             self.assertNotIn("https://", html)
 
     def test_tick_and_loot_references(self):
         block = json.loads(self.generated["blocks/ih_warchief/foundation.json"])["minecraft:block"]
         self.assertEqual(block["description"]["identifier"], "warchief:foundation")
         self.assertEqual(set(block["description"]["states"]["warchief:role"]),
-                         {"empty", "resident", "farmer", "librarian", "captain", "guard", "mercenary"})
+                         {"empty", "resident", "farmer", "librarian", "soldier", "captain", "guard", "mercenary"})
         self.assertIn("warchief:populate", block["components"])
         self.assertTrue(block["components"]["minecraft:tick"]["looping"])
         self.assertEqual(json.loads(self.generated[block["components"]["minecraft:loot"]])["pools"], [])
@@ -208,7 +208,7 @@ class LayoutTest(unittest.TestCase):
                                 self.assertEqual(site.get(x, y + 2, z), "minecraft:air")
 
     def test_clear_access_to_markers_and_both_gates(self):
-        for build, counts in [(village, [3, 7, 13]), (outpost, [3, 6, 10]), (camp, [2, 4, 9])]:
+        for build, counts in [(village, [4, 8, 14]), (outpost, [3, 6, 10]), (camp, [2, 4, 9])]:
             for size, count in enumerate(counts):
                 with self.subTest(profile=build.__name__, size=size):
                     site = build(size)
@@ -227,7 +227,7 @@ class LayoutTest(unittest.TestCase):
                         if role != "captain":
                             self.assertEqual(y, 0)
                             self.assertIn((x, z), reachable, (role, x, z))
-                    expected = {village: {"farmer": 1, "librarian": 1, "resident": count - 2},
+                    expected = {village: {"farmer": 1, "librarian": 1, "resident": count - 3, "soldier": 1},
                                 outpost: {"captain": 1, "guard": count - 1}, camp: {"mercenary": count}}
                     self.assertEqual(roles, expected[build])
 
@@ -251,7 +251,7 @@ class LayoutTest(unittest.TestCase):
         self.assertIn((0, 0), reachable)
         self.assertEqual(site.get(0, 0, 4), "minecraft:water")
         self.assertEqual(site.get(0, 4, 4), "minecraft:oak_planks")
-        self.assertEqual(tally["warchief:foundation"], (3, 7, 13)[size])
+        self.assertEqual(tally["warchief:foundation"], (4, 8, 14)[size])
         self.assertEqual(tally["minecraft:brick_block"], 0)
         self.assertEqual(tally["minecraft:wooden_door"], 2 * houses)
         jobs = {"composter", "lectern", "smithing_table", "blast_furnace", "fletching_table",

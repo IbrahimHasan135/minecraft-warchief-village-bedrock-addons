@@ -1,5 +1,5 @@
 {
-  "format_version": "1.26.20",
+  "format_version": "1.26.50",
   "minecraft:entity": {
     "description": {
       "identifier": "minecraft:iron_golem",
@@ -24,7 +24,7 @@
     },
     "components": {
       "minecraft:attack": {
-        "damage": 3
+        "damage": 2
       },
       "minecraft:balloonable": {
         "mass": 2
@@ -165,8 +165,8 @@
         "value": 10
       },
       "minecraft:health": {
-        "max": 32,
-        "value": 32
+        "max": 24,
+        "value": 24
       },
       "minecraft:hurt_on_condition": {
         "damage_conditions": [

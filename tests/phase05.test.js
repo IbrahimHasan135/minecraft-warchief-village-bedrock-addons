@@ -329,6 +329,8 @@ test("05 defender cap includes existing soldiers and persists across rejoin with
   const golem = JSON.parse(readFileSync("behavior_pack/entities/iron_golem.json"))["minecraft:entity"];
   assert.ok(golem.events["minecraft:from_village"].add.component_groups.includes("minecraft:village_created"));
   assert.ok(golem.events["minecraft:from_player"].add.component_groups.includes("warchief:disable_player_created_golem"));
+  assert.deepEqual(golem.components["minecraft:health"], { max: 24, value: 24 });
+  assert.equal(golem.components["minecraft:attack"].damage, 2);
   world.players.push(Object.assign(new Player(), {dimension}));
   dimension.soldiers = [mob("iron_golem", {getDynamicProperty:()=> "owner"})];
   dimension.population = Array.from({length:10}, () => mob("villager_v2"));

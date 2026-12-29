@@ -41,18 +41,21 @@ def definition(kind, name, format_version="1.21.130", **data):
 
 FEATURE_RATES = {
     # Pillager locations are the most common, villages follow, camps are rare.
-    # Proof density: lower denominators mean more attempts per chunk. This is
-    # intentionally dense for the first natural-generation proof, not final
-    # balance. Pillager > village > mercenary.
-    "hamlet": (1, 3),
-    "village": (1, 4),
-    "town": (1, 6),
-    "watchpost": (1, 2),
-    "outpost": (1, 3),
-    "fortified_outpost": (1, 4),
-    "road_camp": (1, 6),
-    "mercenary_camp": (1, 8),
-    "mercenary_stronghold": (1, 12),
+    # Pillager rates inherit the previous village proof rates. Village is
+    # lower, and mercenary is lower again, so hostile posts remain the most
+    # visible natural settlements without making every chunk crowded.
+    # Use prime denominators for village and mercenary tiers. They share no
+    # simple factors with the pillager denominators (3, 4, 6), reducing a
+    # repeating alignment pattern between independent Feature Rules.
+    "hamlet": (1, 7),
+    "village": (1, 11),
+    "town": (1, 13),
+    "watchpost": (1, 3),
+    "outpost": (1, 4),
+    "fortified_outpost": (1, 6),
+    "road_camp": (1, 17),
+    "mercenary_camp": (1, 19),
+    "mercenary_stronghold": (1, 23),
 }
 
 

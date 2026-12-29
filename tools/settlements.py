@@ -247,6 +247,9 @@ def village(size, variant=0):
     site.fill(-2, 0, -1, 2, 0, 1, "cobblestone")
     site.put(0, 1, -1, "bell", attachment="standing", direction=0, toggle_bit=False)
     site.entities[0, 1, -1] = [value("id", "Bell")]
+    # A permanent village soldier is part of the settlement itself, not a
+    # later probabilistic Phase 05 reinforcement.
+    site.marker(4, 0, "soldier")
     well(site, 4)
     for i, (x, z) in enumerate(fields):
         allotment(site, x, z, ("wheat", "potatoes", "wheat")[i])

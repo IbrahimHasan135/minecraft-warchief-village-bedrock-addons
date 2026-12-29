@@ -4,7 +4,7 @@
     "description": {
       "identifier": "warchief:foundation",
       "states": {
-        "warchief:role": ["empty", "resident", "farmer", "librarian", "guard", "captain", "mercenary"]
+        "warchief:role": ["empty", "resident", "farmer", "librarian", "soldier", "guard", "captain", "mercenary"]
       }
     },
     "components": {
