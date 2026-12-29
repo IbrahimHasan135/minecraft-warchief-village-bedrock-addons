@@ -87,16 +87,17 @@ class PackTest(unittest.TestCase):
                 self.assertEqual(structure.count(desc["start_jigsaw_name"].encode()), 1)
                 paths.add(path)
         self.assertEqual(len(paths), 12)
-        self.assertEqual(paths, {k for k in self.generated if k.endswith(".mcstructure")})
+        self.assertEqual(len([k for k in self.generated if k.endswith(".mcstructure")]), 24)
+        self.assertEqual(len([k for k in self.generated if k.startswith("structures/ih_warchief_feature/")]), 12)
         self.assertFalse(any(path.startswith("worldgen/structure_sets/") for path in self.generated))
 
     def test_feature_rules_have_independent_rates_and_templates(self):
         names = [name for build, names, _ in packs.PROFILES for name in names]
         expected = {
-            "hamlet": (1, 12), "village": (1, 18), "town": (1, 24),
-            "watchpost": (1, 8), "outpost": (1, 12),
-            "fortified_outpost": (1, 16), "road_camp": (1, 24),
-            "mercenary_camp": (1, 32), "mercenary_stronghold": (1, 48),
+            "hamlet": (1, 3), "village": (1, 4), "town": (1, 6),
+            "watchpost": (1, 2), "outpost": (1, 3),
+            "fortified_outpost": (1, 4), "road_camp": (1, 6),
+            "mercenary_camp": (1, 8), "mercenary_stronghold": (1, 12),
         }
         for name in names:
             rule = json.loads(self.generated[f"feature_rules/{name}_rule.json"])["minecraft:feature_rules"]
@@ -119,6 +120,7 @@ class PackTest(unittest.TestCase):
                 self.assertEqual(template["constraints"], {"grounded": {}})
                 path = "structures/" + template["structure_name"] + ".mcstructure"
                 self.assertIn(path, self.generated)
+                self.assertNotIn(b"JigsawBlock", self.generated[path])
 
     def test_atlas_shows_the_same_layouts(self):
         with TemporaryDirectory() as temp:

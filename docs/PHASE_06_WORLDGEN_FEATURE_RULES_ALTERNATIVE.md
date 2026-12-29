@@ -309,7 +309,9 @@ menggunakannya dan dokumentasi resmi Bedrock mendukung `structure_template_featu
 ## Audit lanjutan dan mode proof
 
 Audit terhadap file referensi menemukan bahwa ketiga addon memakai
-`format_version: "1.13.0"` untuk Feature Rules dan Structure Template Feature.
+`format_version: "1.20.30"` untuk `structure_template_feature`, mengikuti minimum
+yang didokumentasikan untuk komponen tersebut pada Bedrock modern. Feature Rules
+tetap memakai `format_version: "1.13.0"`, sesuai schema resminya.
 Generator Phase 06 sebelumnya memakai `1.21.130` untuk semua file hasil generate.
 Mode proof sekarang dinormalisasi ke `1.13.0` dan memakai konfigurasi minimal
 yang sama seperti addon referensi:
@@ -333,14 +335,29 @@ menjalankan placement:
 
 | Kategori | Ukuran kecil | Ukuran sedang | Ukuran besar |
 |---|---:|---:|---:|
-| Pillager | 1/8 chunk | 1/12 chunk | 1/16 chunk |
-| Village | 1/12 chunk | 1/18 chunk | 1/24 chunk |
-| Mercenary | 1/24 chunk | 1/32 chunk | 1/48 chunk |
+| Pillager | 1/2 chunk | 1/3 chunk | 1/4 chunk |
+| Village | 1/3 chunk | 1/4 chunk | 1/6 chunk |
+| Mercenary | 1/6 chunk | 1/8 chunk | 1/12 chunk |
 
 Ini adalah mode diagnosis, bukan balance final. Jika mode ini tetap tidak
 menghasilkan satu bangunan pun di world baru, masalahnya bukan lagi jarak atau
 rate, melainkan registrasi Feature Rules, dukungan runtime, atau format
 `.mcstructure` yang ditolak engine.
+
+### Template Feature dan Template Jigsaw dipisahkan
+
+Template Jigsaw lama memiliki blok anchor `JigsawBlock` di tengah lantai agar
+`/place` Jigsaw dapat menemukan `warchief:floor`. Anchor tersebut tidak cocok
+untuk `minecraft:structure_template_feature`, karena Feature Rule memerlukan
+template bangunan statis dengan lantai nyata untuk constraint `grounded`.
+
+Build sekarang menghasilkan dua salinan:
+
+- `structures/ih_warchief/*` — template dengan anchor Jigsaw untuk fallback manual;
+- `structures/ih_warchief_feature/*` — template bersih tanpa anchor untuk Feature Rules.
+
+Mencampur kedua jenis template adalah penyebab kode yang sebelumnya belum
+diaudit dengan benar.
 
 ## Keputusan arsitektur sementara
 

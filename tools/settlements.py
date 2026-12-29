@@ -69,7 +69,7 @@ class Site:
                      head_piece_bit=head, occupied_bit=False)
             self.entities[pos] = [value("id", "Bed"), tag(BYTE, "color", bytes([color]))]
 
-    def binary(self) -> bytes:
+    def binary(self, anchor=True) -> bytes:
         r = self.radius
         height = max(y for x, y, z in self.cells) + 1
 
@@ -77,18 +77,19 @@ class Site:
             return {(x + r, y, z + self.depth): data for (x, y, z), data in mapping.items()}
 
         cells, entities = translate(self.cells), translate(self.entities)
-        # The named connector is flush with the walking floor, regardless of roof,
-        # stockade or tower height. It has no children and resolves to ordinary stone.
-        center = (r, 0, self.depth)
-        if center in entities or cells[center][0] in ("warchief:foundation", "minecraft:air"):
-            raise ValueError("The floor origin must be clear of markers and block entities")
-        cells[center] = ("minecraft:jigsaw", (("facing_direction", 1), ("rotation", 0)))
-        entities[center] = [
-            value("id", "JigsawBlock"), value("name", ANCHOR),
-            value("target", "minecraft:empty"), value("target_pool", "minecraft:empty"), value("joint", "rollable"),
-            value("final_state", "minecraft:cobblestone"),
-            value("selection_priority", 0), value("placement_priority", 0),
-        ]
+        if anchor:
+            # The named connector is flush with the walking floor, regardless of roof,
+            # stockade or tower height. It has no children and resolves to ordinary stone.
+            center = (r, 0, self.depth)
+            if center in entities or cells[center][0] in ("warchief:foundation", "minecraft:air"):
+                raise ValueError("The floor origin must be clear of markers and block entities")
+            cells[center] = ("minecraft:jigsaw", (("facing_direction", 1), ("rotation", 0)))
+            entities[center] = [
+                value("id", "JigsawBlock"), value("name", ANCHOR),
+                value("target", "minecraft:empty"), value("target_pool", "minecraft:empty"), value("joint", "rollable"),
+                value("final_state", "minecraft:cobblestone"),
+                value("selection_priority", 0), value("placement_priority", 0),
+            ]
         return encode([2 * r + 1, height, 2 * self.depth + 1], cells, entities)
 
 

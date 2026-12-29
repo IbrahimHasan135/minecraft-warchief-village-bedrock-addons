@@ -44,21 +44,24 @@ FEATURE_RATES = {
     # Proof density: lower denominators mean more attempts per chunk. This is
     # intentionally dense for the first natural-generation proof, not final
     # balance. Pillager > village > mercenary.
-    "hamlet": (1, 12),
-    "village": (1, 18),
-    "town": (1, 24),
-    "watchpost": (1, 8),
-    "outpost": (1, 12),
-    "fortified_outpost": (1, 16),
-    "road_camp": (1, 24),
-    "mercenary_camp": (1, 32),
-    "mercenary_stronghold": (1, 48),
+    "hamlet": (1, 3),
+    "village": (1, 4),
+    "town": (1, 6),
+    "watchpost": (1, 2),
+    "outpost": (1, 3),
+    "fortified_outpost": (1, 4),
+    "road_camp": (1, 6),
+    "mercenary_camp": (1, 8),
+    "mercenary_stronghold": (1, 12),
 }
 
 
 def structure_template_feature(identifier, template):
-    return definition("structure_template_feature", identifier, format_version="1.13.0",
-        structure_name="ih_warchief/" + template,
+    return definition("structure_template_feature", identifier, format_version="1.20.30",
+        # Feature placement uses a plain template. Jigsaw anchors are kept in
+        # the separate manual-fallback copy and must not be part of grounded
+        # feature placement.
+        structure_name="ih_warchief_feature/" + template,
         adjustment_radius=8,
         facing_direction="random",
         constraints={"grounded": {}},
@@ -97,6 +100,7 @@ def generate():
             for label, site in layouts(build, name, size):
                 template = "ih_warchief/" + label
                 yield f"structures/{template}.mcstructure", site.binary()
+                yield f"structures/ih_warchief_feature/{label}.mcstructure", site.binary(anchor=False)
                 elements.append({
                     "element": {"element_type": "minecraft:single_pool_element",
                                 "location": template, "projection": "rigid"},
