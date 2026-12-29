@@ -298,11 +298,49 @@ feature-generated structure.
 - [ ] Uji beberapa seed baru.
 - [ ] Periksa Content Log.
 - [ ] Baru migrasikan sembilan tipe.
+- [ ] Untuk proof, gunakan rate padat dan cari struktur dalam beberapa chunk.
+- [ ] Setelah proof berhasil, turunkan rate untuk balance normal.
 
 ## Rekomendasi
 
 Feature Rules layak dijadikan jalur pilot utama karena ketiga addon referensi
 menggunakannya dan dokumentasi resmi Bedrock mendukung `structure_template_feature`.
+
+## Audit lanjutan dan mode proof
+
+Audit terhadap file referensi menemukan bahwa ketiga addon memakai
+`format_version: "1.13.0"` untuk Feature Rules dan Structure Template Feature.
+Generator Phase 06 sebelumnya memakai `1.21.130` untuk semua file hasil generate.
+Mode proof sekarang dinormalisasi ke `1.13.0` dan memakai konfigurasi minimal
+yang sama seperti addon referensi:
+
+```json
+{
+  "adjustment_radius": 8,
+  "facing_direction": "random",
+  "constraints": {
+    "grounded": {}
+  }
+}
+```
+
+`ground_level`, `rotate_around_center`, dan `leveled` tidak digunakan pada
+pilot proof pertama agar tidak menambah field baru yang tidak dipakai oleh
+referensi yang sudah terbukti berjalan.
+
+Density dinaikkan sementara untuk membuktikan bahwa generator benar-benar
+menjalankan placement:
+
+| Kategori | Ukuran kecil | Ukuran sedang | Ukuran besar |
+|---|---:|---:|---:|
+| Pillager | 1/8 chunk | 1/12 chunk | 1/16 chunk |
+| Village | 1/12 chunk | 1/18 chunk | 1/24 chunk |
+| Mercenary | 1/24 chunk | 1/32 chunk | 1/48 chunk |
+
+Ini adalah mode diagnosis, bukan balance final. Jika mode ini tetap tidak
+menghasilkan satu bangunan pun di world baru, masalahnya bukan lagi jarak atau
+rate, melainkan registrasi Feature Rules, dukungan runtime, atau format
+`.mcstructure` yang ditolak engine.
 
 ## Keputusan arsitektur sementara
 

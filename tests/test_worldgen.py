@@ -93,10 +93,10 @@ class PackTest(unittest.TestCase):
     def test_feature_rules_have_independent_rates_and_templates(self):
         names = [name for build, names, _ in packs.PROFILES for name in names]
         expected = {
-            "hamlet": (1, 80), "village": (1, 120), "town": (1, 192),
-            "watchpost": (1, 64), "outpost": (1, 96),
-            "fortified_outpost": (1, 160), "road_camp": (1, 160),
-            "mercenary_camp": (1, 240), "mercenary_stronghold": (1, 384),
+            "hamlet": (1, 12), "village": (1, 18), "town": (1, 24),
+            "watchpost": (1, 8), "outpost": (1, 12),
+            "fortified_outpost": (1, 16), "road_camp": (1, 24),
+            "mercenary_camp": (1, 32), "mercenary_stronghold": (1, 48),
         }
         for name in names:
             rule = json.loads(self.generated[f"feature_rules/{name}_rule.json"])["minecraft:feature_rules"]
@@ -114,8 +114,9 @@ class PackTest(unittest.TestCase):
                 template = json.loads(self.generated[
                     f"features/{child.removeprefix('warchief:')}.json"
                 ])["minecraft:structure_template_feature"]
-                self.assertEqual(template["ground_level"], 0)
-                self.assertEqual(template["constraints"]["leveled"]["max_steepness"], 3)
+                self.assertEqual(template["adjustment_radius"], 8)
+                self.assertEqual(template["facing_direction"], "random")
+                self.assertEqual(template["constraints"], {"grounded": {}})
                 path = "structures/" + template["structure_name"] + ".mcstructure"
                 self.assertIn(path, self.generated)
 

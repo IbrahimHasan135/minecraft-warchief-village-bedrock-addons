@@ -32,8 +32,8 @@ def layouts(build, name, size):
         yield name + "_green", village(size, variant=1)
 
 
-def definition(kind, name, **data):
-    payload = {"format_version": "1.21.130", "minecraft:" + kind: {
+def definition(kind, name, format_version="1.21.130", **data):
+    payload = {"format_version": format_version, "minecraft:" + kind: {
         "description": {"identifier": "warchief:" + name}, **data,
     }}
     return (json.dumps(payload, indent=2) + "\n").encode()
@@ -41,37 +41,39 @@ def definition(kind, name, **data):
 
 FEATURE_RATES = {
     # Pillager locations are the most common, villages follow, camps are rare.
-    "hamlet": (1, 80),
-    "village": (1, 120),
-    "town": (1, 192),
-    "watchpost": (1, 64),
-    "outpost": (1, 96),
-    "fortified_outpost": (1, 160),
-    "road_camp": (1, 160),
-    "mercenary_camp": (1, 240),
-    "mercenary_stronghold": (1, 384),
+    # Proof density: lower denominators mean more attempts per chunk. This is
+    # intentionally dense for the first natural-generation proof, not final
+    # balance. Pillager > village > mercenary.
+    "hamlet": (1, 12),
+    "village": (1, 18),
+    "town": (1, 24),
+    "watchpost": (1, 8),
+    "outpost": (1, 12),
+    "fortified_outpost": (1, 16),
+    "road_camp": (1, 24),
+    "mercenary_camp": (1, 32),
+    "mercenary_stronghold": (1, 48),
 }
 
 
 def structure_template_feature(identifier, template):
-    return definition("structure_template_feature", identifier,
+    return definition("structure_template_feature", identifier, format_version="1.13.0",
         structure_name="ih_warchief/" + template,
-        ground_level=0,
         adjustment_radius=8,
-        rotate_around_center=True,
-        constraints={"grounded": {}, "leveled": {"max_steepness": 3}},
+        facing_direction="random",
+        constraints={"grounded": {}},
     )
 
 
 def weighted_feature(identifier, children):
-    return definition("weighted_random_feature", identifier,
+    return definition("weighted_random_feature", identifier, format_version="1.13.0",
         features=[["warchief:" + child, weight] for child, weight in children],
     )
 
 
 def feature_rule(name, rate):
     numerator, denominator = rate
-    payload = json.loads(definition("feature_rules", name + "_rule",
+    payload = json.loads(definition("feature_rules", name + "_rule", format_version="1.13.0",
         conditions={
             "placement_pass": "surface_pass",
             "minecraft:biome_filter": BIOME_FILTERS,
