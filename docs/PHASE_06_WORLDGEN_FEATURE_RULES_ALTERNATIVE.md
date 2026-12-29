@@ -166,7 +166,7 @@ behavior_pack/
 │   └── mercenary_stronghold_rule.json
 ├── features/
 │   └── sembilan feature JSON sesuai rule
-└── structures/ih_warchief/
+└── structures/warchief/ih_warchief/
     └── dua belas file `.mcstructure` hasil generator Python
 ```
 
@@ -353,8 +353,8 @@ template bangunan statis dengan lantai nyata untuk constraint `grounded`.
 
 Build sekarang menghasilkan dua salinan:
 
-- `structures/ih_warchief/*` — template dengan anchor Jigsaw untuk fallback manual;
-- `structures/ih_warchief_feature/*` — template bersih tanpa anchor untuk Feature Rules.
+- `structures/warchief/ih_warchief/*` — template dengan anchor Jigsaw untuk fallback manual;
+- `structures/warchief/ih_warchief_feature/*` — template bersih tanpa anchor untuk Feature Rules.
 
 Mencampur kedua jenis template adalah penyebab kode yang sebelumnya belum
 diaudit dengan benar.

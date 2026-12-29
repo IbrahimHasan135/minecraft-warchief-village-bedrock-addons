@@ -413,7 +413,6 @@
           "mob"
         ]
       },
-      "minecraft:spawn_egg_interaction": {},
       "minecraft:equipment": {
         "table": "loot_tables/entities/warchief_soldier_default_loadout.json",
         "slot_drop_chance": [
@@ -519,9 +518,8 @@
       },
       "warchief:combat_ranged": {
         "minecraft:behavior.ranged_attack": {
-          "attack_interval_max": 1,
-          "attack_interval_min": 1,
-          "attack_radius": 12,
+          "attack_interval": {"min": 1, "max": 1},
+          "attack_range": {"min": 0, "max": 12},
           "priority": 1
         },
         "minecraft:shooter": {

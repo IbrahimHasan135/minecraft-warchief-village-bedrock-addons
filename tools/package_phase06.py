@@ -98,9 +98,9 @@ def generate():
         for size, (name, weight) in enumerate(zip(names, weights, strict=True)):
             elements = []
             for label, site in layouts(build, name, size):
-                template = "ih_warchief/" + label
-                yield f"structures/{template}.mcstructure", site.binary()
-                yield f"structures/ih_warchief_feature/{label}.mcstructure", site.binary(anchor=False)
+                template = "warchief:ih_warchief/" + label
+                yield f"structures/{template.replace(':', '/')}.mcstructure", site.binary()
+                yield f"structures/warchief/ih_warchief_feature/{label}.mcstructure", site.binary(anchor=False)
                 elements.append({
                     "element": {"element_type": "minecraft:single_pool_element",
                                 "location": template, "projection": "rigid"},

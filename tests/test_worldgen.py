@@ -80,7 +80,7 @@ class PackTest(unittest.TestCase):
             self.assertEqual(len(pool["elements"]), 2 if name in ("hamlet", "village", "town") else 1)
             for element in pool["elements"]:
                 self.assertEqual(element["element"]["element_type"], "minecraft:single_pool_element")
-                path = "structures/" + element["element"]["location"] + ".mcstructure"
+                path = "structures/" + element["element"]["location"].replace(":", "/") + ".mcstructure"
                 structure = self.generated[path]
                 self.assertTrue(structure.startswith(b"\x0a\x00\x00"))
                 self.assertEqual(structure.count(b"JigsawBlock"), 1)
@@ -88,7 +88,7 @@ class PackTest(unittest.TestCase):
                 paths.add(path)
         self.assertEqual(len(paths), 12)
         self.assertEqual(len([k for k in self.generated if k.endswith(".mcstructure")]), 24)
-        self.assertEqual(len([k for k in self.generated if k.startswith("structures/ih_warchief_feature/")]), 12)
+        self.assertEqual(len([k for k in self.generated if k.startswith("structures/warchief/ih_warchief_feature/")]), 12)
         self.assertFalse(any(path.startswith("worldgen/structure_sets/") for path in self.generated))
 
     def test_feature_rules_have_independent_rates_and_templates(self):
@@ -119,7 +119,7 @@ class PackTest(unittest.TestCase):
                 self.assertEqual(template["adjustment_radius"], 8)
                 self.assertEqual(template["facing_direction"], "random")
                 self.assertEqual(template["constraints"], {"grounded": {}})
-                path = "structures/" + template["structure_name"].split(":", 1)[1] + ".mcstructure"
+                path = "structures/" + template["structure_name"].replace(":", "/") + ".mcstructure"
                 self.assertIn(path, self.generated)
                 self.assertNotIn(b"JigsawBlock", self.generated[path])
 
