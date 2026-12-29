@@ -83,7 +83,12 @@ export function raidWarning(dimension, bell) {
 }
 const ground = new Set([
     "minecraft:grass_block", "minecraft:dirt", "minecraft:coarse_dirt", "minecraft:podzol",
-    "minecraft:stone", "minecraft:gravel", "minecraft:sand", "minecraft:red_sand", "minecraft:snow"
+    "minecraft:stone", "minecraft:gravel", "minecraft:sand", "minecraft:red_sand", "minecraft:snow",
+    // Phase 06 villages use these as permanent roads, plazas and floors.
+    // Vanilla golems can stand on full structural blocks; rejecting them made
+    // every reinforcement candidate fail in otherwise valid generated villages.
+    "minecraft:grass_path", "minecraft:cobblestone", "minecraft:stone_bricks",
+    "minecraft:oak_planks", "minecraft:spruce_planks", "minecraft:dark_oak_planks"
 ]);
 function surface(dimension, x, z, nearY) {
     if (!dimension.isChunkLoaded({ x, y: nearY, z }))

@@ -56,23 +56,15 @@ class PackTest(unittest.TestCase):
                 if path.is_file() and core.should_include(path):
                     self.assertEqual(path.read_bytes(), pack[path.relative_to(root).as_posix()])
 
-    def test_shared_grid_resolves_all_nine_profiles(self):
+    def test_jigsaw_templates_remain_available_for_manual_fallback(self):
         def definition(path, kind):
             doc = json.loads(self.generated["worldgen/" + path + ".json"])
             return doc["minecraft:" + kind]
 
-        grid = definition("structure_sets/settlements", "structure_set")
-        self.assertEqual(grid["placement"]["type"], "minecraft:random_spread")
-        self.assertGreater(grid["placement"]["spacing"], grid["placement"]["separation"])
-        self.assertEqual(grid["placement"]["spacing"], 5)
-        self.assertEqual(grid["placement"]["separation"], 3)
-        self.assertEqual(len(grid["structures"]), 9)
-        self.assertEqual([s["weight"] for s in grid["structures"]], [4, 5, 3, 5, 5, 3, 4, 4, 3])
+        names = [name for build, names, _ in packs.PROFILES for name in names]
         paths = set()
-        for choice in grid["structures"]:
-            key = choice["structure"]
-            self.assertTrue(key.startswith("warchief:"))
-            name = key.split(":")[1]
+        for name in names:
+            key = "warchief:" + name
             desc = definition("structures/" + name, "jigsaw")
             self.assertEqual(key, desc["description"]["identifier"])
             self.assertEqual(desc["heightmap_projection"], "world_surface")
@@ -96,6 +88,36 @@ class PackTest(unittest.TestCase):
                 paths.add(path)
         self.assertEqual(len(paths), 12)
         self.assertEqual(paths, {k for k in self.generated if k.endswith(".mcstructure")})
+        self.assertFalse(any(path.startswith("worldgen/structure_sets/") for path in self.generated))
+
+    def test_feature_rules_have_independent_rates_and_templates(self):
+        names = [name for build, names, _ in packs.PROFILES for name in names]
+        expected = {
+            "hamlet": (1, 80), "village": (1, 120), "town": (1, 192),
+            "watchpost": (1, 64), "outpost": (1, 96),
+            "fortified_outpost": (1, 160), "road_camp": (1, 160),
+            "mercenary_camp": (1, 240), "mercenary_stronghold": (1, 384),
+        }
+        for name in names:
+            rule = json.loads(self.generated[f"feature_rules/{name}_rule.json"])["minecraft:feature_rules"]
+            feature = json.loads(self.generated[f"features/{name}_feature.json"])["minecraft:weighted_random_feature"]
+            self.assertEqual(rule["description"], {
+                "identifier": f"warchief:{name}_rule",
+                "places_feature": f"warchief:{name}_feature",
+            })
+            self.assertEqual(rule["distribution"]["scatter_chance"], {
+                "numerator": expected[name][0], "denominator": expected[name][1],
+            })
+            self.assertEqual(feature["description"]["identifier"], f"warchief:{name}_feature")
+            for child, weight in feature["features"]:
+                self.assertEqual(weight, 1)
+                template = json.loads(self.generated[
+                    f"features/{child.removeprefix('warchief:')}.json"
+                ])["minecraft:structure_template_feature"]
+                self.assertEqual(template["ground_level"], 0)
+                self.assertEqual(template["constraints"]["leveled"]["max_steepness"], 3)
+                path = "structures/" + template["structure_name"] + ".mcstructure"
+                self.assertIn(path, self.generated)
 
     def test_atlas_shows_the_same_layouts(self):
         with TemporaryDirectory() as temp:

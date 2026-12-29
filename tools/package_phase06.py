@@ -15,7 +15,9 @@ PROFILES = (
 )
 PLACEMENT = {
     "type": "minecraft:random_spread", "salt": 73924753,
-    "spacing": 5, "separation": 3, "spread_type": "linear",
+    # Kept as a reference for manual Jigsaw fallback calculations. The natural
+    # generator is Feature Rules; this legacy structure set is not packaged.
+    "spacing": 7, "separation": 3, "spread_type": "linear",
 }
 BIOME_FILTERS = [
     {"test": "has_biome_tag", "operator": "==", "value": "overworld"},
@@ -37,8 +39,56 @@ def definition(kind, name, **data):
     return (json.dumps(payload, indent=2) + "\n").encode()
 
 
+FEATURE_RATES = {
+    # Pillager locations are the most common, villages follow, camps are rare.
+    "hamlet": (1, 80),
+    "village": (1, 120),
+    "town": (1, 192),
+    "watchpost": (1, 64),
+    "outpost": (1, 96),
+    "fortified_outpost": (1, 160),
+    "road_camp": (1, 160),
+    "mercenary_camp": (1, 240),
+    "mercenary_stronghold": (1, 384),
+}
+
+
+def structure_template_feature(identifier, template):
+    return definition("structure_template_feature", identifier,
+        structure_name="ih_warchief/" + template,
+        ground_level=0,
+        adjustment_radius=8,
+        rotate_around_center=True,
+        constraints={"grounded": {}, "leveled": {"max_steepness": 3}},
+    )
+
+
+def weighted_feature(identifier, children):
+    return definition("weighted_random_feature", identifier,
+        features=[["warchief:" + child, weight] for child, weight in children],
+    )
+
+
+def feature_rule(name, rate):
+    numerator, denominator = rate
+    payload = json.loads(definition("feature_rules", name + "_rule",
+        conditions={
+            "placement_pass": "surface_pass",
+            "minecraft:biome_filter": BIOME_FILTERS,
+        },
+        distribution={
+            "iterations": 1,
+            "scatter_chance": {"numerator": numerator, "denominator": denominator},
+            "x": {"distribution": "uniform", "extent": [0, 15]},
+            "y": "query.heightmap(variable.worldx, variable.worldz)",
+            "z": {"distribution": "uniform", "extent": [0, 15]},
+        },
+    ))
+    payload["minecraft:feature_rules"]["description"]["places_feature"] = "warchief:" + name + "_feature"
+    return (json.dumps(payload, indent=2) + "\n").encode()
+
+
 def generate():
-    choices = []
     for build, names, weights in PROFILES:
         for size, (name, weight) in enumerate(zip(names, weights, strict=True)):
             elements = []
@@ -58,10 +108,13 @@ def generate():
                 start_height={"type": "constant", "value": {"absolute": 0}},
                 biome_filters=BIOME_FILTERS,
             )
-            choices.append({"structure": "warchief:" + name, "weight": weight})
-    yield "worldgen/structure_sets/settlements.json", definition(
-        "structure_set", "settlements", placement=PLACEMENT, structures=choices,
-    )
+            for label, _ in layouts(build, name, size):
+                yield f"features/{label}_template.json", structure_template_feature(
+                    label + "_template", label
+                )
+            children = [(label + "_template", 1) for label, _ in layouts(build, name, size)]
+            yield f"features/{name}_feature.json", weighted_feature(name + "_feature", children)
+            yield f"feature_rules/{name}_rule.json", feature_rule(name, FEATURE_RATES[name])
 
 
 def atlas(output):
