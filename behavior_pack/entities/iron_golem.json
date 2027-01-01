@@ -6,6 +6,11 @@
       "is_summonable": true,
       "is_spawnable": true,
       "properties": {
+        "warchief:phase02_unit": {
+          "type": "bool",
+          "client_sync": false,
+          "default": true
+        },
         "warchief:weapon_visual": {
           "type": "enum",
           "values": [
@@ -24,7 +29,7 @@
     },
     "components": {
       "minecraft:attack": {
-        "damage": 2
+        "damage": 4
       },
       "minecraft:balloonable": {
         "mass": 2
@@ -165,8 +170,8 @@
         "value": 10
       },
       "minecraft:health": {
-        "max": 24,
-        "value": 24
+        "max": 36,
+        "value": 36
       },
       "minecraft:hurt_on_condition": {
         "damage_conditions": [
@@ -518,7 +523,7 @@
       },
       "warchief:combat_ranged": {
         "minecraft:behavior.ranged_attack": {
-          "attack_interval": {"min": 1, "max": 1},
+          "attack_interval": {"min": 2, "max": 2},
           "attack_range": {"min": 0, "max": 12},
           "priority": 1
         },

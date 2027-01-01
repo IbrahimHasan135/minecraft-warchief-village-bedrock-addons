@@ -40,9 +40,13 @@
           "v.warchief_sword_index = (query.property('warchief:weapon_visual') == 'wood') ? 0 : ((query.property('warchief:weapon_visual') == 'stone') ? 1 : ((query.property('warchief:weapon_visual') == 'iron') ? 2 : ((query.property('warchief:weapon_visual') == 'gold') ? 3 : ((query.property('warchief:weapon_visual') == 'diamond') ? 4 : ((query.property('warchief:weapon_visual') == 'netherite') ? 5 : 6)))));"
         ],
         "animate": [
-          "pillager_root_controller",
-          "controller_holding",
-          "controller_attack"
+          "controller_humanoid_base_pose",
+          "controller_look_at_target",
+          "controller_move",
+          "controller_riding",
+          "controller_attack",
+          "controller_bob",
+          "controller_holding"
         ]
       },
       "animations": {

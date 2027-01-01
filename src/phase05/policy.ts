@@ -20,7 +20,9 @@ export const rules = {
   guardLimit: 12,
   sharedRadius: 64,
   raidRadius: 96,
-  minVillagers: 5,
+  // A generated hamlet has three villagers and six beds. Let it enter the
+  // defence loop, but give it only one initial guard so it can grow naturally.
+  minVillagers: 3,
   minAdults: 2,
   minRing: 10,
   maxRing: 72,
@@ -57,6 +59,7 @@ export type Wave = ReturnType<typeof rollWave>;
 
 export function guardTarget(villagers: number): number {
   if (villagers < rules.minVillagers) return 0;
+  if (villagers < 5) return 1;
   if (villagers < 10) return 2;
   return Math.min(rules.guardLimit, Math.floor(villagers / 10) * rules.guardsPerGroup);
 }

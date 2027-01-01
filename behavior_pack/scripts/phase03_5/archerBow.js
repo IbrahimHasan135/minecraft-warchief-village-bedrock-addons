@@ -1,9 +1,17 @@
 export const BOW_WEAPON = "minecraft:bow";
+const PHASE02_CAPABILITY = "warchief:phase02_unit";
 export function isBowWeapon(itemTypeId) {
     return itemTypeId === BOW_WEAPON;
 }
 export function syncUnitCombatRole(entity, itemTypeId) {
     if (!entity.isValid || !["minecraft:iron_golem", "minecraft:wolf"].includes(entity.typeId)) {
+        return;
+    }
+    try {
+        if (entity.getProperty(PHASE02_CAPABILITY) !== true)
+            return;
+    }
+    catch {
         return;
     }
     const eventName = isBowWeapon(itemTypeId)

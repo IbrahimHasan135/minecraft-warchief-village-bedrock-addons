@@ -56,6 +56,7 @@ test("combined entry registers both QC commands, Writ, recruitment, weapons and 
         dimension, location, typeId, isValid: true, setRotation() {},
         setDynamicProperty: (key, val) => props.set(key, val),
         getDynamicProperty: key => props.get(key),
+        getProperty: key => key === "warchief:phase02_unit" ? true : undefined,
         triggerEvent: event => events.push(event),
         getComponent: id => id === "minecraft:equippable" ? {
           setEquipment(slot, item) { gear.set(slot, item.typeId); return true; },

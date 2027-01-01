@@ -18,7 +18,7 @@ if __package__ in (None, ""):
 from tools import pack_badges
 
 VERSION = json.loads((ROOT / "package.json").read_text(encoding="utf-8"))["version"]
-DEFAULT_OUTPUT = ROOT / "dist" / f"Warchief_Village_Phase_06_{VERSION.replace('.', '-')}.mcaddon"
+DEFAULT_OUTPUT = ROOT / "dist" / f"Warchief_Village_{VERSION.replace('.', '-')}.mcaddon"
 PACKS = (
     ("behavior_pack", "Warchief_Village_BP"),
     ("resource_pack", "Warchief_Village_RP"),

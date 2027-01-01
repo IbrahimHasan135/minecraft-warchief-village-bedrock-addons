@@ -35,6 +35,11 @@
           "type": "bool",
           "client_sync": false,
           "default": false
+        },
+        "warchief:phase02_unit": {
+          "type": "bool",
+          "client_sync": false,
+          "default": true
         }
       }
     },
@@ -245,8 +250,8 @@
       },
       "minecraft:wolf_increased_max_health": {
         "minecraft:health": {
-          "value": 24,
-          "max": 24
+          "value": 36,
+          "max": 36
         }
       },
       "minecraft:on_tame_collar_color": {
@@ -257,11 +262,11 @@
       "minecraft:wolf_tame": {
         "minecraft:is_tamed": {},
         "minecraft:health": {
-          "value": 24,
-          "max": 24
+          "value": 36,
+          "max": 36
         },
         "minecraft:attack": {
-          "damage": 3
+          "damage": 4
         },
         "minecraft:behavior.teleport_to_owner": {
           "priority": 1,
@@ -532,7 +537,7 @@
       },
       "warchief:combat_ranged": {
         "minecraft:behavior.ranged_attack": {
-          "attack_interval": {"min": 1, "max": 1},
+          "attack_interval": {"min": 2, "max": 2},
           "attack_range": {"min": 0, "max": 12},
           "priority": 0
         },
@@ -609,8 +614,8 @@
         "height": 0.8
       },
       "minecraft:health": {
-        "value": 24,
-        "max": 24
+        "value": 36,
+        "max": 36
       },
       "minecraft:hurt_on_condition": {
         "damage_conditions": [
@@ -641,7 +646,7 @@
       "minecraft:jump.static": {},
       "minecraft:can_climb": {},
       "minecraft:attack": {
-        "damage": 3
+        "damage": 4
       },
       "minecraft:healable": {
         "items": [

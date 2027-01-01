@@ -14,6 +14,7 @@ const DEFAULT_WEAPON_SOURCE = "default";
 const PLAYER_EQUIPMENT_SOURCE = "player";
 const FOOD_HEAL_AMOUNT = 4;
 const EQUIPMENT_DEBUG_LOGGED_PROPERTY = "warchief:p02_equipment_debug_logged";
+const PHASE02_CAPABILITY = "warchief:phase02_unit";
 const damageNormalizationBypass = new Set();
 const SWORD_DAMAGE = {
     "minecraft:wooden_sword": 4,
@@ -60,7 +61,9 @@ const ARMOR_SLOTS = [
     }
 ];
 const DEFAULT_ARMOR = {
-    chest: "minecraft:leather_chestplate"
+    // Mercenaries need a middle ground: durable enough to match a Soldier,
+    // but not as protected as the Soldier's permanent iron chestplate.
+    chest: "minecraft:chainmail_chestplate"
 };
 export function registerPhase02ReplacementUnits() {
     world.afterEvents.entitySpawn.subscribe((event) => {
@@ -191,6 +194,13 @@ function suppressSoldierLaunch(entity) {
 }
 function initializeCustomUnit(entity) {
     if (!entity.isValid || !REPLACED_TYPES.has(entity.typeId)) {
+        return;
+    }
+    try {
+        if (entity.getProperty(PHASE02_CAPABILITY) !== true)
+            return;
+    }
+    catch {
         return;
     }
     const weapon = getStringProperty(entity, WEAPON_ITEM_PROPERTY) ?? DEFAULT_WEAPON;

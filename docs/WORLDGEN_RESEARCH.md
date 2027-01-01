@@ -1,11 +1,11 @@
 # Phase 06 — Desa, outpost, camp permanen dan patroli Pillager
 
-**Build QC 0.6.3** menggabungkan [perbaikan Phase 05](phase/PHASE_05_POPULATION_AND_RANDOM_ATTACKS.md) dan Phase 06. Target Bedrock 1.26.40 memakai Script API stabil 2.9.0. Validasi lokal mencakup arsip, denah dan simulasi skrip. Uji pencarian, penempatan alami, ketinggian, AI, frekuensi patroli dan performa di perangkat masih terbuka.
+**Build QC 0.7.1** menggabungkan [perbaikan Phase 05](phase/PHASE_05_POPULATION_AND_RANDOM_ATTACKS.md), Phase 06, dan tuning playtest Phase 07. Target Bedrock 1.26.40 memakai Script API stabil 2.9.0. Validasi lokal mencakup arsip, denah dan simulasi skrip. Uji pencarian, penempatan alami, ketinggian, AI, frekuensi patroli dan performa di perangkat masih terbuka.
 
 ## Instalasi dan urutan tes
 
-1. Cadangkan world lama. Impor hanya `dist/Warchief_Village_Phase_06_0-6-3.mcaddon`. [Format .mcaddon](https://learn.microsoft.com/en-us/minecraft/creator/documents/minecraftfileextensions?view=minecraft-bedrock-stable) ini membungkus satu BP dan satu RP. [Kedua manifest](https://learn.microsoft.com/en-us/minecraft/creator/documents/practices/guidelinesforbuildingcooperativeaddons?view=minecraft-bedrock-stable) mengacu satu sama lain dan memakai UUID inti lama dengan versi baru.
-2. Aktifkan Warchief Village BP dan RP **0.6.3**. Nonaktifkan Worldgen dan Patrols 0.6.1 serta Scout Camp 0.6.0. Hindari pack lain yang mengganti Villager, Wolf, Iron Golem atau patrol saat QC.
+1. Cadangkan world lama. Impor hanya `dist/Warchief_Village_0-7-1.mcaddon`. [Format .mcaddon](https://learn.microsoft.com/en-us/minecraft/creator/documents/minecraftfileextensions?view=minecraft-bedrock-stable) ini membungkus satu BP dan satu RP. [Kedua manifest](https://learn.microsoft.com/en-us/minecraft/creator/documents/practices/guidelinesforbuildingcooperativeaddons?view=minecraft-bedrock-stable) mengacu satu sama lain dan memakai UUID inti lama dengan versi baru.
+2. Aktifkan Warchief Village BP dan RP **0.7.1**. Nonaktifkan Worldgen dan Patrols 0.6.1 serta Scout Camp 0.6.0. Hindari pack lain yang mengganti Villager, Wolf, Iron Golem atau patrol saat QC.
 3. Buat Overworld normal **baru**, Normal, mob spawning aktif, cheats untuk operator dan Content Log. Beta APIs tidak diperlukan. Uji `/locate` dan eksplorasi alami sebelum `/place`. Jika membandingkan versi, pakai seed, rute, simulation distance, difficulty dan durasi yang sama.
 4. Lokasi baru hanya muncul ketika terrain dibuat. Bangunan bersifat permanen. Skrip tidak menempatkan ulang bangunan di dekat pemain dan tidak membangun kembali lokasi yang dibongkar. Melepas pack tidak membatalkan perubahan dunia. Penanda yang belum diproses bisa menjadi blok asing. Gunakan salinan uji untuk perintah yang menimpa terrain.
 
@@ -113,7 +113,7 @@ Untuk tes bentuk terpisah, berdiri di atas blok penuh pada tanah datar yang koso
 /place structure warchief:town ~ ~-1 ~ true
 ```
 
-- [ ] **06-01** Pastikan dua pack 0.6.3 aktif. Periksa Content Log, blok asing, event, format Jigsaw dan spawn rule. Jalankan kedua perintah status.
+- [ ] **06-01** Pastikan dua pack 0.7.1 aktif. Periksa Content Log, blok asing, event, format Jigsaw dan spawn rule. Jalankan kedua perintah status.
 - [ ] **06-02** Sebelum `/place`, catat hasil ketiga `/locate`, lalu kunjungi koordinat. Cari Hamlet, Village dan Town. Bandingkan rumah, sumur, jalan dan kebun. Setelah beberapa detik di chunk aktif, cek penanda tersisa dan penghuni awal 3/7/13.
 - [ ] **06-03** Periksa Farmer, Librarian, profesi lain, tidur, klaim bed dan workstation, panen, bayi, trade Writ/Banner, conscript dan pengenalan desa saat Raid. Uji `phase5 status` dekat bell.
 - [ ] **06-04** Temukan ketiga pos secara alami. Periksa medan di dataran, lereng, air dan perbatasan chunk. Periksa tangga, peti 1/1/2 dan kelompok 3/6/10 dengan satu Captain. Bersihkan pos, ambil loot dan reload. Pastikan penghuni awal serta isi peti tidak berganda.
@@ -127,5 +127,5 @@ Untuk tes bentuk terpisah, berdiri di atas blok penuh pada tanah datar yang koso
 - [ ] **06-12** Uji Raid vanilla dan serangan acak Phase 05 pada salinan terpisah. Cek penundaan saat ada patroli atau Raid, cooldown, hadiah dan kelanjutan serangan setelah area aman. Ulangi regresi rekrut, senjata dan Banner.
 - [ ] **06-13** Di area uji kosong, periksa lantai pos dan camp berpagar. Titik tengah serta gerbang harus rata dengan tanah. Catat perbandingan Y lantai dengan Y tanah sebelum penempatan dan cari blok Jigsaw yang tertinggal.
 
-Format catatan per kasus `06-xx | Bedrock | 0.6.3 | alami atau manual | seed | XYZ | ID | difficulty | durasi | status | hasil aktual | screenshot/log`.
+Format catatan per kasus `06-xx | Bedrock | 0.7.1 | alami atau manual | seed | XYZ | ID | difficulty | durasi | status | hasil aktual | screenshot/log`.
 

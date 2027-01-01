@@ -32,6 +32,7 @@ const DEFAULT_WEAPON_SOURCE = "default";
 const PLAYER_EQUIPMENT_SOURCE = "player";
 const FOOD_HEAL_AMOUNT = 4;
 const EQUIPMENT_DEBUG_LOGGED_PROPERTY = "warchief:p02_equipment_debug_logged";
+const PHASE02_CAPABILITY = "warchief:phase02_unit";
 
 type EquipmentSource = "none" | "default" | "player";
 type SoldierCommandMode = "patrol" | "follow";
@@ -108,7 +109,9 @@ const ARMOR_SLOTS: readonly ArmorSlotState[] = [
 ];
 
 const DEFAULT_ARMOR: Record<ArmorSlotState["key"], string> = {
-  chest: "minecraft:leather_chestplate"
+  // Mercenaries need a middle ground: durable enough to match a Soldier,
+  // but not as protected as the Soldier's permanent iron chestplate.
+  chest: "minecraft:chainmail_chestplate"
 };
 
 export function registerPhase02ReplacementUnits(): void {
@@ -276,6 +279,12 @@ function suppressSoldierLaunch(entity: Entity): void {
 
 function initializeCustomUnit(entity: Entity): void {
   if (!entity.isValid || !REPLACED_TYPES.has(entity.typeId)) {
+    return;
+  }
+
+  try {
+    if (entity.getProperty(PHASE02_CAPABILITY) !== true) return;
+  } catch {
     return;
   }
 
